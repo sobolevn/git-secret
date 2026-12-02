@@ -4,7 +4,8 @@
 
 set -e
 
-TEST_DIR="/tmp/git-secret-test/this dir has spaces"
+TEST_ROOT="/tmp/git-secret-test-$$"
+TEST_DIR="${TEST_ROOT}/this dir has spaces"
 
 rm -rf "${TEST_DIR}"
 mkdir -p "${TEST_DIR}"
@@ -28,4 +29,4 @@ chmod 0700 "${TEST_DIR}"
     bats "${SECRETS_PROJECT_ROOT}/tests" 3>&1
 )
 
-rm -rf "${TEST_DIR}"
+rm -rf "${TEST_ROOT}"
