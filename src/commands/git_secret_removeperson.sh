@@ -13,7 +13,7 @@ function removeperson {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = "--" ] && shift
+  [[ "$1" = "--" ]] && shift
 
   _user_required
 
