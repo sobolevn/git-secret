@@ -46,7 +46,7 @@ jobs:
             release-env: alpine
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Run checks
       run: |
         SECRETS_RELEASE_ENV="${{ matrix.release-env }}" \
@@ -64,7 +64,7 @@ jobs:
           - deb
           - rpm
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Run dry run of the release process
       run: |
         SECRETS_RELEASE_TYPE="${{ matrix.release-type }}" \
