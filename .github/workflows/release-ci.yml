@@ -29,6 +29,7 @@ jobs:
   existing:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - release-type: deb
@@ -56,6 +57,7 @@ jobs:
   dryrun:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         release-type:
           - apk
