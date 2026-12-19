@@ -26,9 +26,12 @@ fi
 
 # Commands:
 : "${SECRETS_GPG_COMMAND:="gpg"}"
-: "${SECRETS_CHECKSUM_COMMAND:="_os_based __sha256"}"
-: "${SECRETS_OCTAL_PERMS_COMMAND:="_os_based __get_octal_perms"}"
-: "${SECRETS_EPOCH_TO_DATE:="_os_based __epoch_to_date"}"
+# These variables are used in other scripts concatenated into
+# git-secret at build time. ShellCheck cannot see those references.
+# shellcheck disable=SC2034
+: "${SECRETS_CHECKSUM_COMMAND:="_os_based __sha256"}" \
+  "${SECRETS_OCTAL_PERMS_COMMAND:="_os_based __get_octal_perms"}" \
+  "${SECRETS_EPOCH_TO_DATE:="_os_based __epoch_to_date"}"
 
 # Temp Dir:
 : "${TMPDIR:=/tmp}"

@@ -4,6 +4,8 @@ LABEL maintainer="mail@sobolevn.me"
 LABEL vendor="git-secret team"
 
 ENV DEBIAN_FRONTEND='noninteractive'
+# This setting names a command or directory, not a credential.
+# hadolint ignore=DL3064
 ENV SECRETS_GPG_COMMAND='gpg1'
 
 RUN apt-get update \
