@@ -163,26 +163,6 @@ function _clean_windows_path {
 }
 
 
-function _set_config {
-  # This function creates a line in the config, or alters it.
-
-  local key="$1" # required
-  local value="$2" # required
-  local filename="$3" # required
-
-  # The exit status is 0 (true) if the name was found, 1 (false) if not:
-  local contains
-  contains=$(grep -Fq "$key" "$filename"; echo "$?")
-
-  # Append or alter?
-  if [[ "$contains" -eq 0 ]]; then
-    _os_based __replace_in_file "$@"
-  elif [[ "$contains" -eq 1 ]]; then
-    echo "${key} = ${value}" >> "$filename"
-  fi
-}
-
-
 # this sets the global variable 'temporary_filename'
 # currently this function is only used by 'hide'
 function _temporary_file {

@@ -4,11 +4,6 @@
 
 
 # shellcheck disable=SC1117
-function __replace_in_file_freebsd {
-  sed -i.bak "s/^\($1[[:space:]]*=[[:space:]]*\).*\$/\1$2/" "$3"
-}
-
-
 function __temp_file_freebsd {
   local filename
   # man mktemp on FreeBSD:
