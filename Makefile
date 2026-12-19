@@ -21,7 +21,7 @@ build:
 	@chmod +x git-secret; sync
 
 .PHONY: install
-install:
+install: build
 	"${SHELL}" ./utils/install.sh "${DESTDIR}${PREFIX}"
 
 .PHONY: uninstall
@@ -36,7 +36,7 @@ uninstall:
 # Under git for windows '$PATH' is set to windows paths, e.g. C:\Something
 # Using a sub-shell we get the raw *nix paths, e.g. /c/Something
 .PHONY: test
-test: clean build
+test: build
 	export SECRETS_PROJECT_ROOT="$(shell echo $${PWD})"; \
 	export PATH="$(shell echo $${PWD})/vendor/bats-core/bin:$(shell echo $${PWD}):$(shell echo $${PATH})"; \
 	"${SHELL}" ./utils/tests.sh
