@@ -1,17 +1,20 @@
 #!/usr/bin/env bats
 
-: "${TMPDIR:=/tmp}"
-
-INSTALL_BASE="${TMPDIR}/git-secret-test-install"
-
-
-@test "install git-secret to DESTDIR='$INSTALL_BASE'" {
-  rm -f "$INSTALL_BASE/usr/bin/git-secret"
+@test "install from clean sources and uninstall from DESTDIR" {
+  local source_dir="$BATS_TEST_TMPDIR/source"
+  local stage="$BATS_TEST_TMPDIR/stage"
+  mkdir "$source_dir"
   cd "$SECRETS_PROJECT_ROOT"
+  cp -R Makefile src man utils "$source_dir/"
+  cd "$source_dir"
 
-  # set DESTDIR for this command and 'run' make install
-  DESTDIR="$INSTALL_BASE" run make install
+  make install DESTDIR="$stage" PREFIX=/usr
+  [ -x "$stage/usr/bin/git-secret" ]
+  cmp git-secret "$stage/usr/bin/git-secret"
+  for page in man/man1/*.1 man/man7/*.7; do
+    cmp "$page" "$stage/usr/share/$page"
+  done
 
-  [ -x "$INSTALL_BASE/usr/bin/git-secret" ]
-  rm -rf "$INSTALL_BASE"
+  make uninstall DESTDIR="$stage" PREFIX=/usr
+  [ -z "$(find "$stage" -type f)" ]
 }

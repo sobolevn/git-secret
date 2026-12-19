@@ -40,7 +40,7 @@ function __get_octal_perms_osx {
 
 function __epoch_to_date_osx {
   local epoch=$1;
-  if [ -z "$epoch" ]; then
+  if [[ -z "$epoch" ]]; then
     echo ''
   else
     #date -r 234234234 +"%Y-%m-%d"
