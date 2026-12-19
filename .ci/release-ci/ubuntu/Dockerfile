@@ -19,4 +19,5 @@ RUN apt-get update \
   && apt-get clean -y && rm -rf /var/lib/apt/lists/* \
   && useradd --uid 10001 --create-home --groups sudo nonroot \
   && echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+# Use a consistent non-root UID across test images (hadolint DL3066).
 USER 10001
