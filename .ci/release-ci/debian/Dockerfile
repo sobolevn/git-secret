@@ -17,7 +17,6 @@ RUN apt-get update \
   # Cleaning cache:
   && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && apt-get clean -y && rm -rf /var/lib/apt/lists/* \
-  && adduser --disabled-password nonroot \
-  && adduser nonroot sudo \
+  && useradd --uid 10001 --create-home --groups sudo nonroot \
   && echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
-USER nonroot
+USER 10001

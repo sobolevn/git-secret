@@ -10,7 +10,7 @@ RUN dnf -y update \
     sudo \
   && dnf clean all \
   && rm -rf /var/cache/yum \
-  && adduser --password='' -m nonroot \
+  && adduser --uid 10001 --password='' -m nonroot \
   && echo 'nonroot ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
-USER nonroot
+USER 10001
 WORKDIR /home/nonroot
