@@ -57,28 +57,22 @@ function add {
 
   # Are there any unignored files?
 
-  if [[ ! "${#not_ignored[@]}" -eq 0 ]]; then
-    # Add these files to `.gitignore` automatically:
-    # see https://github.com/sobolevn/git-secret/issues/18 for more.
-
-    for item in "${not_ignored[@]}"; do
-      _message "file not in .gitignore, adding: $item"
-      _add_ignored_file "$item"
-    done
-  fi
+  # Add these files to `.gitignore` automatically:
+  # see https://github.com/sobolevn/git-secret/issues/18 for more.
+  for item in "${not_ignored[@]}"; do
+    _message "file not in .gitignore, adding: $item"
+    _add_ignored_file "$item"
+  done
 
   # Adding files to path mappings:
 
   local fsdb
   fsdb=$(_get_secrets_dir_paths_mapping)
-  local count
-  count=0
+  local count=0
 
   for item in "${items[@]}"; do
-    local path
     local key
-    path=$(_git_normalize_filename "$item")
-    key="$path"
+    key=$(_git_normalize_filename "$item")
 
     # Adding files into system, skipping duplicates.
     local already_in
