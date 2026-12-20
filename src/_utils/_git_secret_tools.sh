@@ -301,12 +301,6 @@ function _add_ignored_file {
 }
 
 
-function _is_inside_git_tree {
-  # Succeeds (exit 0) if we are working inside the `git` tree.
-  git rev-parse --is-inside-work-tree > /dev/null 2>&1
-}
-
-
 function _is_tracked_in_git {
   # Succeeds (exit 0) if the file is tracked by git.
   local filename="$1" # required
