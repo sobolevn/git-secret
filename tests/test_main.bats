@@ -31,6 +31,15 @@ function gpg_ver_min_21_for {
 }
 
 
+@test "record helpers handle filenames that look like echo options" {
+  [ "$(_get_record_filename '-e')" = '-e' ]
+  [ "$(_get_record_filename '-n')" = '-n' ]
+  [ "$(_get_record_filename '-e:abc123')" = '-e' ]
+  [ "$(_get_record_hash '-e:abc123')" = 'abc123' ]
+  [ "$(_get_record_hash '-n')" = '' ]
+}
+
+
 @test "run 'git secret' without command" {
   run git secret
   [ "$status" -eq 126 ]

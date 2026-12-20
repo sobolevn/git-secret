@@ -74,7 +74,7 @@ function add {
       _abort "unable to read path mappings: $fsdb" "$record_status"
     fi
     if [[ "$record_status" -eq 1 ]]; then
-      echo "$key" >> "$fsdb"
+      printf '%s\n' "$key" >> "$fsdb"
       _verbose_message "adding file: $key"
 
       ((count=count+1))

@@ -193,14 +193,14 @@ function _gawk_inplace {
 function _get_record_filename {
   # Returns 1st field from passed record
   local record="$1"
-  echo "$record" | awk -F: '{print $1}'
+  printf '%s\n' "$record" | awk -F: '{print $1}'
 }
 
 
 function _get_record_hash {
   # Returns 2nd field from passed record
   local record="$1"
-  echo "$record" | awk -F: '{print $2}'
+  printf '%s\n' "$record" | awk -F: '{print $2}'
 }
 
 
@@ -261,14 +261,14 @@ function _check_ignore {
   # Succeeds (exit 0) if the file is ignored by git.
   local filename="$1" # required
 
-  git check-ignore -q "$filename"
+  git check-ignore -q -- "$filename"
 }
 
 
 function _git_normalize_filename {
   local filename="$1" # required
 
-  git ls-files --full-name -o "$filename"
+  git ls-files --full-name -o -- "$filename"
 }
 
 
@@ -311,7 +311,7 @@ function _is_tracked_in_git {
   # Succeeds (exit 0) if the file is tracked by git.
   local filename="$1" # required
 
-  git ls-files --error-unmatch "$filename" >/dev/null 2>&1
+  git ls-files --error-unmatch -- "$filename" >/dev/null 2>&1
 }
 
 
