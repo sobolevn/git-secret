@@ -332,7 +332,9 @@ function _add_ignored_file {
   local full_path
   full_path=$(_prepend_root_path '.gitignore')
 
-  printf '%q\n' "$filename" >> "$full_path"
+  # A leading '/' anchors the pattern to the repo root, so it doesn't
+  # also match files with the same name in subdirectories:
+  printf '/%q\n' "$filename" >> "$full_path"
 }
 
 

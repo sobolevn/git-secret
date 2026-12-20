@@ -70,7 +70,7 @@ function teardown {
   echo "content" > "$test_file"
 
   local quoted_name
-  quoted_name=$(printf '%q' "$test_file")
+  quoted_name=/$(printf '%q' "$test_file")
 
   # add -i is now a no-op (See #225) so this tests that -i does nothing.
   run git secret add -i "$test_file"
@@ -114,7 +114,7 @@ function teardown {
   [ "$status" -eq 0 ]
 
   [[ -f "$current_dir/.gitignore" ]]
-  run file_has_line "$nested_dir/$test_file" "$current_dir/.gitignore"
+  run file_has_line "/$nested_dir/$test_file" "$current_dir/.gitignore"
   [ "$output" = '0' ]
 
   # .gitignore was not created:
@@ -209,6 +209,32 @@ function teardown {
 
   # Cleaning up:
   rm "$filename" ".gitignore"
+}
+
+
+@test "run 'add' for top-level file does not ignore same name in subfolder" {
+  # Preparations:
+  local filename="$TEST_DEFAULT_FILENAME"
+  echo "content" > "$filename"
+
+  local test_dir='test_dir'
+  mkdir -p "$test_dir"
+  echo "content" > "$test_dir/$filename"
+
+  # Testing:
+  run git secret add "$filename"
+  [ "$status" -eq 0 ]
+
+  # The top-level file is ignored:
+  run git check-ignore -q "$filename"
+  [ "$status" -eq 0 ]
+
+  # A file with the same name in a subfolder is not:
+  run git check-ignore -q "$test_dir/$filename"
+  [ "$status" -eq 1 ]
+
+  # Cleaning up:
+  rm -r "$filename" "$test_dir" ".gitignore"
 }
 
 
