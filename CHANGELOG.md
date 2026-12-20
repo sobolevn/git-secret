@@ -41,6 +41,7 @@
 - Temporarily disable apk builds on alpine (#881)
 - Have `hide -v` show output from gnupg
 - Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
+- Docs: how to limit the permissions of revealed files, with `reveal -P` or a stricter umask
 - Remove the unused `_set_config` and `__replace_in_file_*` helpers
 - Documentation updates and fixes
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
