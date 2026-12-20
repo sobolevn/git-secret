@@ -10,6 +10,7 @@
 ### Bugfixes
 
 - `add` and `hide` only accept regular files inside the repo, not symlinks
+- `reveal` only writes regular files inside the repo, not symlinks
 - `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)
 - When gpg exits successfully but doesn't create the revealed file, `reveal` says what to check (#871)
 - When git can't find the repo, show git's error, which may say why (#891)
