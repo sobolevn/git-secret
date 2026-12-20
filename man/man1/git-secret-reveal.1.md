@@ -19,20 +19,21 @@ i.e., one of the public keys in your repo's `git-secret` keyring when the file w
 
 ## PERMISSIONS OF REVEALED FILES
 
-Revealed files hold secrets, so keep them readable only by you. `gpg` creates them using your umask,
+Revealed files hold secrets, so give them permissions no wider than needed: for instance, only the user
+or group of the software that reads them at runtime. `gpg` creates them using your umask,
 which on most systems lets every user on the machine read them (`rw-r--r--`). `reveal -f` replaces
 existing files the same way, so permissions you set on a revealed file can be lost.
 
 With `-P`, each revealed file gets the permissions of its encrypted file. git only records whether a
 file is executable, so after a clone or checkout the encrypted files usually have `rw-r--r--` as well.
-Restrict them first, then reveal with `-P`:
+Set the permissions you need on them first, then reveal with `-P`:
 
-    chmod 600 path/to/file.secret    # git doesn't treat this as a change
+    chmod 640 path/to/file.secret    # owner and group; git doesn't treat this as a change
     git secret reveal -P
 
-Or run `reveal` with a strict umask, which works without `-P`:
+Or run `reveal` with a stricter umask, which works without `-P`:
 
-    (umask 077 && git secret reveal)
+    (umask 027 && git secret reveal)    # owner and group; use 077 for owner only
 
 
 
