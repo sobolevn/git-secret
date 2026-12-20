@@ -108,6 +108,11 @@ build-man: build
 			--organization=sobolevn \
 			--manual="git-secret $${GITSECRET_VERSION}" \
 			man/*/*.md
+	# ronn 0.7.3 writes ' as \', which man shows as an accent (´), so commands
+	# copied from a man page break. Use \(aq, a straight apostrophe. See #1475.
+	for f in man/man1/*.1 man/man7/*.7; do \
+		sed "s/\\\\'/\\\\(aq/g" "$$f" > "$$f.tmp" && mv "$$f.tmp" "$$f"; \
+	done
 
 .PHONY: build-docs
 build-docs: build-man

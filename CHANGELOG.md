@@ -9,6 +9,7 @@
 
 ### Bugfixes
 
+- Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)
 - `add` and `hide` only accept regular files inside the repo, not symlinks
 - `reveal` only writes regular files inside the repo, not symlinks
 - `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)
