@@ -6,12 +6,13 @@ layout: default
 
 ## Dependencies
 
-`git-secret` relies on two dependencies: `git` and `gpg`. Download and install them before using this project. `git-secret` is tested to work with:
+`git-secret` needs these packages. Install them before using this project:
 
-```
-git version 2.7.0
-gpg (GnuPG) 1.4.20
-```
+- `bash` since `3.2.57`
+- `gawk` since `4.0.2`
+- `git` since `1.8.3.1`
+- `gpg` since `gnupg 1.4` to `gnupg 2.X`
+- `sha256sum` since `8.21` (on FreeBSD and macOS `shasum` is used instead)
 
 ## Supported platforms
 
@@ -143,6 +144,9 @@ We welcome contributions to `git-secret` and its documentation .
 ---
 
 ### Manual Installation
+
+You also need `make`. Minimal systems such as Alpine often lack `bash` and `gawk`;
+on Alpine, install everything with `apk add bash gawk git gnupg make`.
 
 ```bash
 git clone https://github.com/sobolevn/git-secret.git git-secret
