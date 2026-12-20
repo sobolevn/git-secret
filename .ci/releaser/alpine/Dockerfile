@@ -1,6 +1,6 @@
 # Initially copied from
 # https://github.com/jordansissel/fpm/blob/master/Dockerfile
-FROM alpine:3.24.1
+FROM alpine:3.25.1
 
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
