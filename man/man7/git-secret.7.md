@@ -142,8 +142,11 @@ The settings available to be changed are:
 * `$SECRETS_VERBOSE` - sets the verbose flag to on for all `git-secret` commands; is identical to using `-v` on each command that supports it.
 
 * `$SECRETS_GPG_COMMAND` - sets the `gpg` alternatives, defaults to `gpg`.
-It can be changed to `gpg`, `gpg2`, `pgp`, `/usr/local/gpg` or any other value.
+It can be changed to `gpg`, `gpg2`, `pgp`, `/usr/local/bin/gpg` or any other value.
 After doing so rerun the tests to be sure that it won't break anything. Tested with `gpg` and `gpg2`.
+It can also include options for `gpg`. For example, if `gpg` warns about `unsafe permissions on homedir`
+for `.gitsecret/keys`, fix them with `chmod 700 .gitsecret/keys`. If you can't change them,
+as with Docker Desktop bind mounts, you can silence the warning with `SECRETS_GPG_COMMAND="gpg --no-permission-warning"`.
 
 * `$SECRETS_GPG_ARMOR` - sets the `gpg` [`--armor` mode](https://www.gnupg.org/gph/en/manual/r1290.html). Can be set to `1` to store secrets file as text. By default is `0` and store files as binaries.
 

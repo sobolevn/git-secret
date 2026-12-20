@@ -42,6 +42,7 @@
 - Documentation updates and fixes
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
 - Docs say that after `removeperson`, the secrets themselves should be changed too
+- Document that `SECRETS_GPG_COMMAND` can include gpg options, such as `--no-permission-warning` (#999)
 
 
 ## 0.5.0
