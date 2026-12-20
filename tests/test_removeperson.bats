@@ -80,6 +80,30 @@ function teardown {
 }
 
 
+@test "run 'removeperson' with an unknown email as the second argument" {
+  run git secret removeperson "$TEST_DEFAULT_USER" "nobody@gitsecret.io"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"no key found in gpg git-secret keyring for: nobody@gitsecret.io"* ]] || false
+
+  # the first email must not have been removed:
+  run git secret whoknows
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"$TEST_DEFAULT_USER"* ]] || false
+}
+
+
+@test "run 'removeperson' when gpg fails to delete the key" {
+  local fake_gpg
+  fake_gpg=$(make_gpg_failing_on '--delete-key')
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret removeperson "$TEST_DEFAULT_USER"
+  rm -rf "$(dirname "$fake_gpg")"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"problem deleting key for '$TEST_DEFAULT_USER' with gpg: exit code 2"* ]] || false
+}
+
+
 @test "run 'removeperson' with bad arg" {
   local email="$TEST_DEFAULT_USER"
   run git secret removeperson -Z "$email"

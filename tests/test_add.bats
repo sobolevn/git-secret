@@ -70,7 +70,7 @@ function teardown {
   echo "content" > "$test_file"
 
   local quoted_name
-  quoted_name=$(printf '%q' "$test_file")
+  quoted_name=/$(printf '%q' "$test_file")
 
   # add -i is now a no-op (See #225) so this tests that -i does nothing.
   run git secret add -i "$test_file"
@@ -79,10 +79,13 @@ function teardown {
   run file_has_line "$quoted_name" ".gitignore"
   [ "$output" = '0' ]
 
-  local expected=.gitsec/keys/random_seed$'\n'\!\*.sec$'\n'$quoted_name
-  echo "$expected" > '.expected'
+  # 'init' wrote the ignored GnuPG files first, then the extension rule:
+  {
+    printf '%s\n' "${_SECRETS_DIR_KEYS_IGNORED[@]/#/$_SECRETS_DIR_KEYS/}"
+    printf '%s\n' "!*$SECRETS_EXTENSION" "$quoted_name"
+  } > .expected
 
-  [ "$(cmp '.expected' '.gitignore'; echo $?)" -eq 0 ]
+  cmp .expected .gitignore
 
   rm "$test_file" '.expected'
 }
@@ -114,7 +117,7 @@ function teardown {
   [ "$status" -eq 0 ]
 
   [[ -f "$current_dir/.gitignore" ]]
-  run file_has_line "$nested_dir/$test_file" "$current_dir/.gitignore"
+  run file_has_line "/$nested_dir/$test_file" "$current_dir/.gitignore"
   [ "$output" = '0' ]
 
   # .gitignore was not created:
@@ -212,6 +215,48 @@ function teardown {
 }
 
 
+@test "run 'add' for top-level file does not ignore same name in subfolder" {
+  # Preparations:
+  local filename="$TEST_DEFAULT_FILENAME"
+  echo "content" > "$filename"
+
+  local test_dir='test_dir'
+  mkdir -p "$test_dir"
+  echo "content" > "$test_dir/$filename"
+
+  # Testing:
+  run git secret add "$filename"
+  [ "$status" -eq 0 ]
+
+  # The top-level file is ignored:
+  run git check-ignore -q "$filename"
+  [ "$status" -eq 0 ]
+
+  # A file with the same name in a subfolder is not:
+  run git check-ignore -q "$test_dir/$filename"
+  [ "$status" -eq 1 ]
+
+  # Cleaning up:
+  rm -r "$filename" "$test_dir" ".gitignore"
+}
+
+
+@test "run 'add' for file named like an echo option" {
+  local filename='-e'
+  echo "content" > "./$filename"
+
+  run git secret add -- "$filename"
+  [ "$status" -eq 0 ]
+
+  local path_mappings
+  path_mappings=$(_get_secrets_dir_paths_mapping)
+  [ "$(cat "$path_mappings")" = "$filename" ]
+
+  # Cleaning up:
+  rm -- "$filename" ".gitignore"
+}
+
+
 @test "run 'add' for multiple files, and test .gitignore contents" {
   # Preparations:
   local filename1="$TEST_DEFAULT_FILENAME"
@@ -220,15 +265,15 @@ function teardown {
   local filename2="$TEST_SECOND_FILENAME"
   echo "content2" > "$filename2"
 
+  local initial_lines
+  initial_lines=$(wc -l < .gitignore)
+
   # Testing:
   run git secret add "$filename1" "$filename2"
   [ "$status" -eq 0 ]
   [[ "$output" = *"git-secret: 2 item(s) added."* ]]   # there may be additional lines too
 
-  # test .gitignore has 4 lines as expected
-  local gitignore_linecount
-  gitignore_linecount=$(wc -l < .gitignore)
-  [ "$gitignore_linecount" -eq 4 ]          # two added by `git secret init`, and one for each `added` file
+  [ "$(wc -l < .gitignore)" -eq "$((initial_lines + 2))" ]
 
   # Cleaning up:
   rm "$filename1" "$filename2" ".gitignore"

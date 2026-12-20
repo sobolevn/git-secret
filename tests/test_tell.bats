@@ -62,6 +62,33 @@ function teardown {
 }
 
 
+@test "run 'tell' with an already-added email as the second argument" {
+  install_fixture_key "$TEST_SECOND_USER"
+  git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+
+  # every argument is checked, not only the first:
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_SECOND_USER" "$TEST_DEFAULT_USER"
+  [ "$status" -ne 0 ]
+
+  # and nothing is imported when a check fails:
+  run git secret whoknows
+  [[ "$output" != *"$TEST_SECOND_USER"* ]] || false
+
+  uninstall_fixture_key "$TEST_SECOND_USER"
+}
+
+
+@test "run 'tell' with an unknown email as the second argument" {
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER" "nobody@gitsecret.io"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"no key found in gpg user keyring for: nobody@gitsecret.io"* ]] || false
+
+  # the first email must not have been added:
+  run git secret whoknows
+  [[ "$output" != *"$TEST_DEFAULT_USER"* ]] || false
+}
+
+
 @test "fail on no users" {
   run _user_required
   [ "$status" -eq 1 ]
@@ -278,6 +305,56 @@ function teardown {
   # second time should fail because the key is already in the keyring
   run git secret tell -d "$TEST_GPG_HOMEDIR" "$fingerprint"
   [ "$status" -ne 0 ]
+}
+
+
+@test "run 'tell' with an email that has more than one key" {
+  install_fixture_key "$TEST_SECOND_USER"
+  local fingerprint1
+  fingerprint1=$(get_gpg_public_fingerprint_by_email "$TEST_SECOND_USER")
+
+  # a second key with the same email:
+  install_fixture_key "user2-duplicate"
+  local fingerprint2='3414F37B0CD0C255CAFA50A92A021D97AB9C6AE7'
+
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_SECOND_USER"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"2 keys found in gpg user keyring for: $TEST_SECOND_USER"* ]] || false
+  [[ "$output" == *"use the fingerprint of the key you want"* ]] || false
+  [[ "$output" == *"$fingerprint1"* ]] || false
+  [[ "$output" == *"$fingerprint2"* ]] || false
+
+  # and using one of those fingerprints works:
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$fingerprint2"
+  [ "$status" -eq 0 ]
+
+  # Cleaning up: by fingerprint, since the email matches two keys
+  _gpgtest --yes --delete-key "$fingerprint1" >> "$TEST_OUTPUT_FILE" 2>&1
+  _gpgtest --yes --delete-key "$fingerprint2" >> "$TEST_OUTPUT_FILE" 2>&1
+}
+
+
+@test "run 'tell' when gpg fails to import the key" {
+  local fake_gpg
+  fake_gpg=$(make_gpg_failing_on '--import')
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+  rm -rf "$(dirname "$fake_gpg")"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"problem importing public key for '$TEST_DEFAULT_USER' with gpg: exit code 2"* ]] || false
+}
+
+
+@test "run 'tell' when gpg fails to export the key" {
+  local fake_gpg
+  fake_gpg=$(make_gpg_failing_on '--export')
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+  rm -rf "$(dirname "$fake_gpg")"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"problem exporting public key for '$TEST_DEFAULT_USER' with gpg: exit code 2"* ]] || false
 }
 
 

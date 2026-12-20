@@ -37,13 +37,13 @@ to decrypt all the secret files.
 
 How's that? Basically, it uses `gpg` to encrypt files with the 
 public keys of the users that you trust, and which you have specified with
-`git secret tell email@address.id`.
+`git secret tell email@address.id` (or the fingerprint of their key).
 Then these users can decrypt these files using their personal secret key. 
 
 Why deal with all this private/public key stuff? 
 To make it easier to manage access rights. 
 When you want to remove someone's access, use `git secret removeperson email@address.id`
 to delete their public key from your repo's git-secret keyring, and reencrypt the files. 
-Then they won't be able to decrypt secrets anymore.
+Then they won't be able to decrypt new versions of the files. You should also change the secrets themselves.
 
 [![git-secret terminal preview](https://raw.githubusercontent.com/sobolevn/git-secret/master/git-secret.gif)](https://asciinema.org/a/41811?autoplay=1)

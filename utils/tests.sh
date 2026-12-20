@@ -4,9 +4,12 @@
 
 set -e
 
-TEST_DIR="/tmp/git-secret-test/this dir has spaces"
+# A new directory for each run, so that runs can't interfere with each other.
+# Keep it short: gpg-agent's socket paths inside it have a length limit.
+RUN_DIR=$(mktemp -d /tmp/git-secret-test.XXXXXX)
+trap 'rm -rf "${RUN_DIR}"' EXIT
+TEST_DIR="${RUN_DIR}/this dir has spaces"
 
-rm -rf "${TEST_DIR}"
 mkdir -p "${TEST_DIR}"
 echo "# created dir: ${TEST_DIR}"
 
@@ -27,5 +30,3 @@ chmod 0700 "${TEST_DIR}"
     # bats ... 3>&1 shows diagnostic output
     bats "${SECRETS_PROJECT_ROOT}/tests" 3>&1
 )
-
-rm -rf "${TEST_DIR}"

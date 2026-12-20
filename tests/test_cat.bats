@@ -87,3 +87,26 @@ function teardown {
   # clean up
   rm -rf subdir
 }
+
+@test "run 'cat' on a file in a nested dir from subdir" {
+  local password
+  password=$(test_user_password "$TEST_DEFAULT_USER")
+
+  mkdir -p subdir/nested
+  echo "content2" > subdir/nested/new_filename.txt
+
+  ( # start subshell for subdir tests
+    cd subdir
+    run git secret add nested/new_filename.txt
+    [ "$status" -eq 0 ]
+    run git secret hide
+    [ "$status" -eq 0 ]
+
+    run git secret cat -d "$TEST_GPG_HOMEDIR" -p "$password" nested/new_filename.txt
+    [ "$status" -eq 0 ]
+    [ "$output" = "content2" ]
+  ) # end subshell, cd back up
+
+  # clean up
+  rm -rf subdir
+}

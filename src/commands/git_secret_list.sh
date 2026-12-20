@@ -13,9 +13,9 @@ function list {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = '--' ] && shift
+  [[ "$1" = '--' ]] && shift
 
-  if [ $# -ne 0 ]; then
+  if [[ $# -ne 0 ]]; then
     _abort "list does not understand params: $*"
   fi
 
@@ -26,6 +26,6 @@ function list {
   _list_all_added_files  # exports 'filenames' array
   local filename
   for filename in "${filenames[@]}"; do
-    echo "$filename"    # do not prepend 'git-secret: '
+    printf '%s\n' "$filename"    # do not prepend 'git-secret: '
   done
 }

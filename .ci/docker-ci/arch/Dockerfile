@@ -1,17 +1,20 @@
-FROM archlinux:base-20220529.0.58327
+FROM archlinux:base-20261213.0.638843
 
 LABEL maintainer="mail@sobolevn.me"
 LABEL vendor="git-secret team"
 
-RUN pacman -Syu --needed --noconfirm \
-  # Direct dependencies:
-  bash \
-  gawk \
-  git \
-  gnupg \
-  # Assumed to be present:
-  diffutils \
-  file \
-  make \
-  procps
-
+# Update the keyring first, so packages signed by newer packager keys
+# verify. Signature checking stays enabled. See #916.
+RUN pacman -Sy --needed --noconfirm archlinux-keyring \
+  && pacman -Su --needed --noconfirm \
+    # Direct dependencies:
+    bash \
+    gawk \
+    git \
+    gnupg \
+    # Assumed to be present:
+    diffutils \
+    file \
+    make \
+    procps \
+  && pacman -Scc --noconfirm

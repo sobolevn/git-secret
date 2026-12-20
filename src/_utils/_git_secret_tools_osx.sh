@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
 
 
-# shellcheck disable=SC1117
-function __replace_in_file_osx {
-  sed -i.bak "s/^\($1[[:space:]]*=[[:space:]]*\).*\$/\1$2/" "$3"
-}
-
-
 function __temp_file_osx {
   local filename
   # man mktemp on OSX:
@@ -29,18 +23,15 @@ function __sha256_osx {
 }
 
 function __get_octal_perms_osx {
-  local filename
-  filename=$1
-  local perms
+  local filename="$1"
   # we use /usr/bin/stat in case there's another stat available from brew. See #918
-  perms=$(/usr/bin/stat -f "%04OLp" "$filename")
   # see _git_secret_tools_freebsd.sh for more about stat's format string
-  echo "$perms"
+  /usr/bin/stat -f "%04OLp" "$filename"
 }
 
 function __epoch_to_date_osx {
   local epoch=$1;
-  if [ -z "$epoch" ]; then
+  if [[ -z "$epoch" ]]; then
     echo ''
   else
     #date -r 234234234 +"%Y-%m-%d"

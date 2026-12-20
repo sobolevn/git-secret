@@ -33,7 +33,7 @@ function reveal {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = '--' ] && shift
+  [[ "$1" = '--' ]] && shift
 
   _user_required
 
@@ -46,7 +46,7 @@ function reveal {
   local to_show=( "$@" )
   local path_prepend_func='_prepend_relative_root_path'
 
-  if [ ${#to_show[@]} -eq 0 ]; then
+  if [[ ${#to_show[@]} -eq 0 ]]; then
     path_prepend_func='_prepend_root_path'
     while read -r record; do
       to_show+=("$record")  # add record to array
@@ -67,7 +67,10 @@ function reveal {
     _decrypt "$path" "1" "$force" "$homedir" "$passphrase" "$force_continue"
 
     if [[ ! -f "$path" ]]; then
-      _warn_or_abort "cannot find decrypted version of file: $filename" "2" "$force_continue"
+      # gpg can exit 0 without writing the file (see #238, #871), so say what to check:
+      _warn_or_abort "cannot find decrypted version of file: $filename
+gpg did not create it. Run 'git secret reveal -v' to see gpg's output,
+and check your gpg version and that the right private key is imported." "2" "$force_continue"
     else
       counter=$((counter+1))
       local secret_file

@@ -32,6 +32,34 @@ function teardown {
 }
 
 
+@test "run 'list' when gpg fails to list keys" {
+  # Wrap gpg so that only '--list-keys' fails, with some output on stdout.
+  # SECRETS_GPG_COMMAND is used unquoted, so its path must not contain
+  # spaces (and $BATS_TMPDIR does, in our test setup):
+  local fake_gpg_dir
+  fake_gpg_dir=$(mktemp -d /tmp/git-secret-fake-gpg.XXXXXX)
+  local fake_gpg="$fake_gpg_dir/gpg"
+  cat > "$fake_gpg" <<EOF
+#!/usr/bin/env bash
+for arg in "\$@"; do
+  if [[ "\$arg" == '--list-keys' ]]; then
+    echo 'partial gpg output'
+    exit 2
+  fi
+done
+exec "$SECRETS_GPG_COMMAND" "\$@"
+EOF
+  chmod +x "$fake_gpg"
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret list
+  rm -rf "$fake_gpg_dir"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"partial gpg output"* ]]
+  [[ "$output" == *"problem listing public keys with gpg: exit code 2"* ]]
+}
+
+
 @test "run 'list' with extra filename" {
   run git secret list extra_filename
   [ "$status" -ne 0 ]

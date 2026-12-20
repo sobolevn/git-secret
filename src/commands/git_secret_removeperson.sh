@@ -13,7 +13,7 @@ function removeperson {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = "--" ] && shift
+  [[ "$1" = "--" ]] && shift
 
   _user_required
 
@@ -34,12 +34,18 @@ function removeperson {
   # we no longer use --no-permission-warning here in non-verbose mode, for #811
 
   for email in "${emails[@]}"; do
-    # see https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs for info about 3>&-
-    $SECRETS_GPG_COMMAND "${args[@]}" --delete-key "$email" 3>&-
-    local exit_code=$?
-    if [[ "$exit_code" -ne 0 ]]; then
-      _abort "problem deleting key for '$email' with gpg: exit code $exit_code"
-    fi
+    # Delete by fingerprint: gpg would also find keys whose email
+    # contains this one (#1020).
+    local fingerprint
+    while read -r fingerprint; do
+      # see https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs for info about 3>&-
+      # `|| exit_code=$?` keeps `set -e` from exiting before we can report gpg errors
+      local exit_code=0
+      $SECRETS_GPG_COMMAND "${args[@]}" --delete-key "$fingerprint" 3>&- || exit_code=$?
+      if [[ "$exit_code" -ne 0 ]]; then
+        _abort "problem deleting key for '$email' with gpg: exit code $exit_code"
+      fi
+    done < <(_get_fingerprints_for_emails "$secrets_dir_keys" "$email")
   done
 
   _message 'removed keys.'

@@ -1,4 +1,4 @@
-FROM alpine:3.23.3
+FROM alpine:3.25.1
 
 LABEL maintainer="mail@sobolevn.me"
 LABEL vendor="git-secret team"

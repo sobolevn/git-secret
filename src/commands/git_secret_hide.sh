@@ -23,38 +23,23 @@ function _optional_delete {
     local path_mappings
     path_mappings=$(_get_secrets_dir_paths_mapping)
 
-    # We use custom formatting here:
-    if [[ -n "$_SECRETS_VERBOSE" ]]; then
-      _message 'removing unencrypted files'
-    fi
+    _verbose_message 'removing unencrypted files'
 
     while read -r line; do  # each line is a record like: filename: or filename:hash
       local filename
       filename=$(_get_record_filename "$line")
       if [[ -e "$filename" ]]; then 
-        rm "$filename"
-        if [[ -n "$_SECRETS_VERBOSE" ]]; then
-          _message "deleted: $filename"
-        fi
+        rm -- "$filename"
+        _verbose_message "deleted: $filename"
       fi
     done < "$path_mappings"
   fi
 }
 
-function _get_checksum_local {
-  local checksum="$SECRETS_CHECKSUM_COMMAND"
-  echo "$checksum"
-}
-
 function _get_file_hash {
   local input_path="$1" # Required
-  local checksum_local
-  local file_hash
 
-  checksum_local="$(_get_checksum_local)"
-  file_hash=$($checksum_local "$input_path" | gawk '{print $1}')
-
-  echo "$file_hash"
+  $SECRETS_CHECKSUM_COMMAND "$input_path" | gawk '{print $1}'
 }
 
 function _fsdb_update_hash {
@@ -98,9 +83,9 @@ function hide {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = '--' ] && shift
+  [[ "$1" = '--' ]] && shift
 
-  if [ $# -ne 0 ]; then
+  if [[ $# -ne 0 ]]; then
     _abort "hide does not understand params: $*"
   fi
 
@@ -188,15 +173,9 @@ function hide {
 
         set -e  # re-enable set -e
 
-        local error=0
-        if [[ "$exit_code" -ne 0 ]] || [[ ! -f "$output_path" ]]; then
-          error=1
-        fi
-
-        if [[ "$error" -ne 0 ]] || [[ -n "$_SECRETS_VERBOSE" ]]; then
-          if [[ -n "$gpg_output" ]]; then
-            echo "$gpg_output"
-          fi
+        if [[ -n "$gpg_output" ]] &&
+           { [[ "$exit_code" -ne 0 ]] || [[ ! -f "$output_path" ]] || [[ -n "$_SECRETS_VERBOSE" ]]; }; then
+          echo "$gpg_output"
         fi
 
         if [[ ! -f "$output_path" ]]; then
@@ -212,9 +191,7 @@ function hide {
         fi
 
         # Update file hash for future use of -m
-        local key="$filename"
-        local hash="$file_hash"
-        _fsdb_update_hash "$key" "$hash"
+        _fsdb_update_hash "$filename" "$file_hash"
       fi
     fi
   done

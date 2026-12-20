@@ -1,4 +1,4 @@
-FROM fedora:43
+FROM fedora:45
 
 LABEL maintainer="mail@sobolevn.me"
 LABEL vendor="git-secret team"

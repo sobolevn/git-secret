@@ -206,6 +206,25 @@ function teardown {
 }
 
 
+@test "run 'reveal' when gpg exits 0 without writing the file" {
+  # See #871: gpg can report success without creating the decrypted file.
+  rm "$FILE_TO_HIDE"
+  local password=$(test_user_password "$TEST_DEFAULT_USER")
+  local fake_gpg
+  fake_gpg=$(make_gpg_failing_on '--decrypt' 0)
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret reveal -d "$TEST_GPG_HOMEDIR" -p "$password"
+  rm -rf "$(dirname "$fake_gpg")"
+
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"cannot find decrypted version of file: $FILE_TO_HIDE"* ]] || false
+  [[ "$output" == *"gpg did not create it"* ]] || false
+  [[ "$output" == *"git secret reveal -v"* ]] || false
+
+  touch "$FILE_TO_HIDE"  # so teardown's 'rm' works
+}
+
+
 @test "run 'reveal' for multiple users (with key deletion)" {
   # Preparations:
   local second_fingerprint=$(install_fixture_full_key "$TEST_SECOND_USER")
@@ -288,6 +307,30 @@ function teardown {
   
     run git secret reveal -d "$TEST_GPG_HOMEDIR" -p "$password" new_filename.txt
     [ "$status" -eq 0 ]
+  ) # end subshell
+
+  # clean up
+  rm -rf subdir
+}
+
+@test "run 'reveal' with named file in a nested dir from subdir" {
+  local password
+  password=$(test_user_password "$TEST_DEFAULT_USER")
+
+  mkdir -p subdir/nested
+  echo "content2" > subdir/nested/new_filename.txt
+
+  ( # start subshell for subdir tests
+    cd subdir
+    run git secret add nested/new_filename.txt
+    [ "$status" -eq 0 ]
+    run git secret hide
+    [ "$status" -eq 0 ]
+
+    rm nested/new_filename.txt
+    run git secret reveal -d "$TEST_GPG_HOMEDIR" -p "$password" nested/new_filename.txt
+    [ "$status" -eq 0 ]
+    [ "$(cat nested/new_filename.txt)" = "content2" ]
   ) # end subshell
 
   # clean up

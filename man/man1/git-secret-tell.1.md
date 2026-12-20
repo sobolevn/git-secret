@@ -14,17 +14,30 @@ but will not immediately be able to decrypt existing files, which were encrypted
 Files should be re-encrypted with the new keyring by someone who already has access
 in order for the new user to be able to decrypt the files.
 
-`git-secret tell` works with email addresses or GPG key fingerprints, and will exit with an error if you have
-multiple keys in your keyring with specified email addresses, or if one of the specified emails
-is already associated with a key in the `git-secret` repo's keyring.
+`git-secret tell` works with email addresses or GPG key fingerprints. It exits with an error if one of the
+specified emails is already associated with a key in the `git-secret` repo's keyring, or if your keyring has
+more than one key for a specified email. In that case it lists the fingerprints of those keys,
+so you can pick the one you want.
+
+Use a fingerprint to say exactly which key to add, for instance when someone has more than one key for their email:
+
+    git secret tell user@example.com     # if there is only one key for user@example.com
+    git secret tell 3FAE6A8D2B4E9C1F0A7D5E6B8C9D0E1F2A3B4C5D
+
+To see the fingerprints of the keys for an email in your keyring, run:
+
+    gpg --fingerprint user@example.com
+
+If someone has two keys for one email, you can add both by giving both fingerprints.
+Files are encrypted to every key in the `git-secret` keyring, so either key will be able to decrypt them.
+
+Fingerprints are hex strings. Use the full 40-character fingerprint:
+shorter key IDs (8 or more characters are accepted) can match more than one key.
 
 Under the hood, `git-secret-tell` searches in the current user's `gnupg` keyring for public key(s) of passed
 email(s) or fingerprint(s), then imports the corresponding public key(s) into your `git-secret` repo's keyring.
 
-Fingerprints should be specified as a hex string of 8 or more characters (e.g., full 40-character fingerprints).
-
 Versions of `git-secret tell` after `0.3.2` will warn about keys that are expired, revoked, or otherwise invalid.
-It will also warn if multiple keys are found for a single email address.
 
 **Do not manually import secret keys into `git-secret`**. It won't work with imported secret keys anyway.
 
