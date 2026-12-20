@@ -19,9 +19,7 @@ With `git-secret`, changes to access rights are simplified, and private-public k
 
 When someone's permission is revoked, remove their key from the repo's keyring using
 `git secret removeperson their@email.com` (or the key's fingerprint) and re-encrypt the files,
-so they can't decrypt new versions of the files.
-They can still decrypt older versions in git history, which were encrypted to their key,
-so also change the secrets themselves.
+so they can't decrypt new versions of the files. You should also change the secrets themselves.
 
 
 ## Preview
