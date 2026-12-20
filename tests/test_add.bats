@@ -79,10 +79,13 @@ function teardown {
   run file_has_line "$quoted_name" ".gitignore"
   [ "$output" = '0' ]
 
-  local expected=.gitsec/keys/random_seed$'\n'\!\*.sec$'\n'$quoted_name
-  echo "$expected" > '.expected'
+  # 'init' wrote the ignored GnuPG files first, then the extension rule:
+  {
+    printf '%s\n' "${_SECRETS_DIR_KEYS_IGNORED[@]/#/$_SECRETS_DIR_KEYS/}"
+    printf '%s\n' "!*$SECRETS_EXTENSION" "$quoted_name"
+  } > .expected
 
-  [ "$(cmp '.expected' '.gitignore'; echo $?)" -eq 0 ]
+  cmp .expected .gitignore
 
   rm "$test_file" '.expected'
 }
@@ -262,15 +265,15 @@ function teardown {
   local filename2="$TEST_SECOND_FILENAME"
   echo "content2" > "$filename2"
 
+  local initial_lines
+  initial_lines=$(wc -l < .gitignore)
+
   # Testing:
   run git secret add "$filename1" "$filename2"
   [ "$status" -eq 0 ]
   [[ "$output" = *"git-secret: 2 item(s) added."* ]]   # there may be additional lines too
 
-  # test .gitignore has 4 lines as expected
-  local gitignore_linecount
-  gitignore_linecount=$(wc -l < .gitignore)
-  [ "$gitignore_linecount" -eq 4 ]          # two added by `git secret init`, and one for each `added` file
+  [ "$(wc -l < .gitignore)" -eq "$((initial_lines + 2))" ]
 
   # Cleaning up:
   rm "$filename1" "$filename2" ".gitignore"

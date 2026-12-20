@@ -76,9 +76,10 @@ function init {
 
   _message "init created: '$git_secret_dir/'"
 
-  local random_seed_file
-  random_seed_file="${_SECRETS_DIR}/keys/random_seed"
-  gitignore_add_pattern "$random_seed_file"
+  local entry
+  for entry in "${_SECRETS_DIR_KEYS_IGNORED[@]}"; do
+    gitignore_add_pattern "${_SECRETS_DIR_KEYS}/$entry"
+  done
   gitignore_add_pattern "!*$SECRETS_EXTENSION"
 
   # TODO: git attributes to view diffs

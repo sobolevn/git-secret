@@ -59,6 +59,25 @@ function git_version_ge_2_28_0_for {
 }
 
 
+@test "init ignores GnuPG backups and cache but keeps public keyrings" {
+  # The paths are spelled out here, not taken from _SECRETS_DIR_KEYS_IGNORED,
+  # so a change to that list must also change this test. See #566 and #705.
+  local keys="${_SECRETS_DIR}/keys"
+  printf '%s\n' '*.log' "$keys/pubring.gpg~" > .gitignore
+  git secret init
+
+  [ "$(grep -Fxc "$keys/pubring.gpg~" .gitignore)" -eq 1 ]
+  git check-ignore -q example.log
+  git check-ignore -q "$keys/random_seed"
+  git check-ignore -q "$keys/pubring.gpg~"
+  git check-ignore -q "$keys/pubring.kbx~"
+  git check-ignore -q "$keys/crls.d/DIR.txt"
+
+  run git check-ignore "$keys/pubring.gpg" "$keys/pubring.kbx" "example$SECRETS_EXTENSION"
+  [ "$status" -eq 1 ]
+}
+
+
 @test "run 'init' with extra filename" {
   run git secret init extra_filename
   [ "$status" -ne 0 ]
