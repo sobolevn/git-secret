@@ -8,7 +8,6 @@ function __replace_in_file_linux {
 
 
 function __temp_file_linux {
-  local filename
   # man mktemp on CentOS 7:
   # mktemp [OPTION]... [TEMPLATE]
   # ...
@@ -22,9 +21,8 @@ function __temp_file_linux {
   #         relative to a directory: $TMPDIR, if set; else the directory
   #         specified via -p; else /tmp [deprecated]
 
-  filename=$(mktemp -p "${TMPDIR}" _git_secret.XXXXXX )
   # makes a filename like /$TMPDIR/_git_secret.ONIHo
-  echo "$filename"
+  mktemp -p "${TMPDIR}" _git_secret.XXXXXX
 }
 
 function __sha256_linux {

@@ -23,19 +23,14 @@ function _optional_delete {
     local path_mappings
     path_mappings=$(_get_secrets_dir_paths_mapping)
 
-    # We use custom formatting here:
-    if [[ -n "$_SECRETS_VERBOSE" ]]; then
-      _message 'removing unencrypted files'
-    fi
+    _verbose_message 'removing unencrypted files'
 
     while read -r line; do  # each line is a record like: filename: or filename:hash
       local filename
       filename=$(_get_record_filename "$line")
       if [[ -e "$filename" ]]; then 
         rm "$filename"
-        if [[ -n "$_SECRETS_VERBOSE" ]]; then
-          _message "deleted: $filename"
-        fi
+        _verbose_message "deleted: $filename"
       fi
     done < "$path_mappings"
   fi

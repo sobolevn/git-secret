@@ -9,6 +9,7 @@
 - Improve error messaging when we cannot find git repo (#874)
 - Temporarily disable apk builds on alpine (#881)
 - Have `hide -v` show output from gnupg
+- Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
 - Documentation updates and fixes
 
 
