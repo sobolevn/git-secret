@@ -2,8 +2,9 @@
 
 # `SECRETS_PROJECT_ROOT` must be set before running the script.
 # If GNU parallel is installed, test files run at the same time, each in a
-# directory of its own; `TEST_JOBS` sets how many (default: one per CPU).
-# Without GNU parallel, or with `TEST_JOBS=1`, all files run in one bats run.
+# directory of its own; the environment variable `SECRETS_TEST_JOBS`
+# sets how many (default: one per CPU).
+# Without GNU parallel, or with `SECRETS_TEST_JOBS=1`, all files run in one bats run.
 # With arguments, runs bats on those test files only.
 
 set -e
@@ -36,7 +37,7 @@ run_tests() (
   bats "$@" 3>&1
 )
 
-if [[ $# -eq 0 && "${TEST_JOBS:-}" != 1 ]] &&
+if [[ $# -eq 0 && "${SECRETS_TEST_JOBS:-}" != 1 ]] &&
    parallel --version 2>/dev/null | grep -q 'GNU parallel'; then
   echo "# running test files with GNU parallel"
   # Largest files first, so that the last ones to start are short.
@@ -44,7 +45,7 @@ if [[ $# -eq 0 && "${TEST_JOBS:-}" != 1 ]] &&
   # and exits non-zero if any file fails.
   grep -c '^@test' "${SECRETS_PROJECT_ROOT}"/tests/*.bats |
     sort -t: -k2 -rn | sed 's/:[0-9]*$//' |
-    parallel --will-cite --jobs "${TEST_JOBS:-100%}" "${BASH:-bash}" "$0" {}
+    parallel --will-cite --jobs "${SECRETS_TEST_JOBS:-100%}" "${BASH:-bash}" "$0" {}
   exit
 fi
 
