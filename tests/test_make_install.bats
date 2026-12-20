@@ -32,8 +32,7 @@
   local expected
   expected=$(bash -c 'source src/version.sh; echo "$GITSECRET_VERSION"')
 
-  local i
-  for i in 1 2 3 4 5; do
+  for _ in 1 2 3 4 5; do
     make -j4 clean build
     [ "$(./git-secret --version)" = "$expected" ]
   done
