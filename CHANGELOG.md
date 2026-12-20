@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
 - Fix `reveal` and `cat` of a file in a nested dir when run from a repo subdir
 - Report gpg errors when listing public keys, instead of exiting silently
 - `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
