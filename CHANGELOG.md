@@ -44,7 +44,7 @@
 - Run tests on Gentoo (#970)
 - Temporarily disable apk builds on alpine (#881)
 - Install docs list all dependencies, including `bash` and `gawk`, and `make` for manual installs (#949)
-- NOTE: Arch instructions now say to install from source
+- Arch instructions now say to install from source
 - Documentation updates and fixes
 - Docs say that after `removeperson`, the secrets themselves should be changed too
 - Docs: how to limit the permissions of revealed files, with `reveal -P` or a stricter umask
