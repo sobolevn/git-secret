@@ -118,21 +118,35 @@ function file_has_line {
 # GPG:
 
 function stop_gpg_agent {
+  # Stops only the agents this test run started: the one for the test keyring,
+  # and the one for git-secret's keyring in the test repo.
+  local homedirs=( "$TEST_GPG_HOMEDIR" "$BATS_TMPDIR/$_SECRETS_DIR/keys" )
+
+  # 'gpgconf --kill' needs GnuPG 2.1 or newer:
+  if command -v gpgconf > /dev/null 2>&1; then
+    local homedir
+    local killed=1
+    for homedir in "${homedirs[@]}"; do
+      if gpgconf --homedir "$homedir" --kill gpg-agent >> "$TEST_OUTPUT_FILE" 2>&1; then
+        killed=0
+      fi
+    done
+    if [[ "$killed" -eq 0 ]]; then
+      return
+    fi
+  fi
+
+  # GnuPG 1.x has no gpgconf (and usually no agent), and 2.0 has no '--kill'.
   local username
   username=$(id -u -n)
   if [[ "$SECRETS_DOCKER_ENV" == 'windows' ]]; then
+    # ps doesn't show command arguments here, so we can't tell agents apart:
     ps -l -u "$username" | gawk \
       '/gpg-agent/ { if ( $0 !~ "awk" ) { system("kill "$1) } }' >> "$TEST_OUTPUT_FILE" 2>&1
-  else
-    local ps_is_busybox
-    ps_is_busybox=$(_exe_is_busybox 'ps')
-    if [[ $ps_is_busybox -eq '1' ]]; then
-      # On Alpine/busybox, ps doesn't show command arguments, so use gpgconf instead
-      gpgconf --homedir "$TEST_GPG_HOMEDIR" --kill gpg-agent >> "$TEST_OUTPUT_FILE" 2>&1 || true
-    else
-      ps -wx -U "$username" | gawk \
-        '/gpg-agent --homedir/ { if ( $0 !~ "awk" ) { system("kill "$1) } }' >> "$TEST_OUTPUT_FILE" 2>&1
-    fi
+  elif [[ $(_exe_is_busybox 'ps') -ne 1 ]]; then
+    # Only 'gpg-agent' processes with a homedir inside this test run's directory:
+    ps -ww -x -U "$username" -o pid= -o command= | gawk -v dir="$BATS_TMPDIR" \
+      '$2 ~ /(^|\/)gpg-agent$/ && index($0, dir) { system("kill " $1) }' >> "$TEST_OUTPUT_FILE" 2>&1
   fi
 }
 
@@ -322,6 +336,9 @@ function unset_current_state {
   # removes .secret files:
   git secret clean >> "$TEST_OUTPUT_FILE" 2>&1
 
+  # stop gpg-agent, while its homedirs (and sockets) still exist:
+  stop_gpg_agent
+
   # unsets `secret_add`, `secret_tell` and `secret_init` by removing $_SECRETS_DIR
   local secrets_dir
   secrets_dir=$(_get_secrets_dir)
@@ -331,9 +348,6 @@ function unset_current_state {
 
   # unsets `git` state
   remove_git_repository
-
-  # stop gpg-agent
-  stop_gpg_agent
 
   # SECRETS_TEST_VERBOSE is experimental
   if [[ "$SECRETS_TEST_VERBOSE" == 1 ]]; then
