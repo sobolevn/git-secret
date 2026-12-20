@@ -322,21 +322,21 @@ function teardown {
 }
 
 
-@test "run 'hide' with '-c' and '-v'" {
+@test "run 'hide' with '-c -m -v' to force replacement" {
   # Preparations:
   local encrypted_filename
   encrypted_filename=$(_get_encrypted_filename "$FILE_TO_HIDE")
   set_state_secret_hide # so it would be data to clean
 
-  run git secret hide -v -c
+  run git secret hide -v -c -m
   [ "$status" -eq 0 ]
 
   # File should be still there (it is not deletion):
   [ -f "$FILE_TO_HIDE" ]
 
   # Output should be verbose:
-  [[ "$output" == *"deleted:"* ]]
-  [[ "$output" == *"$encrypted_filename"* ]]
+  grep -Fq "replaced: $encrypted_filename" <<< "$output"
+  grep -Fq "1 of 1 files are hidden." <<< "$output"
 }
 
 
@@ -397,4 +397,60 @@ function teardown {
   run git secret hide
   [ "$status" -eq 0 ]
   [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
+}
+
+
+@test "hide safety: hide -c -F -d keeps plaintext and retries after encryption fails" {
+  set_state_secret_hide
+  echo changed > "$FILE_TO_HIDE"
+
+  set_state_secret_add "$TEST_SECOND_FILENAME" "other content"
+
+  local encrypted
+  encrypted=$(_get_encrypted_filename "$FILE_TO_HIDE")
+  cp "$encrypted" "$BATS_TEST_TMPDIR/original"
+
+  # For FAIL_INPUT, write partial data to the -o path before returning an
+  # error. This checks that hide preserves the previous ciphertext even
+  # when GPG creates output. Delegate all other calls to the real GPG so
+  # we can verify that -F continues with the second file.
+  cat > "$BATS_TEST_TMPDIR/fail-gpg" <<'SCRIPT'
+#!/usr/bin/env bash
+args=("$@")
+while [[ $# -gt 0 ]]; do
+  if [[ "$1" == -o && "${!#}" == "$FAIL_INPUT" ]]; then
+    echo partial > "$2"
+    exit 2
+  fi
+  shift
+done
+exec "$REAL_GPG" "${args[@]}"
+SCRIPT
+  chmod +x "$BATS_TEST_TMPDIR/fail-gpg"
+  run env FAIL_INPUT="$(_prepend_root_path "$FILE_TO_HIDE")" REAL_GPG="$SECRETS_GPG_COMMAND" \
+    PATH="$BATS_TEST_TMPDIR:$PATH" SECRETS_GPG_COMMAND=fail-gpg git secret hide -c -F -d
+  [ "$status" -eq 0 ]
+  grep -Fq "problem encrypting file with gpg" <<< "$output"
+  [ "$(cat "$FILE_TO_HIDE")" = changed ]
+  cmp "$encrypted" "$BATS_TEST_TMPDIR/original"
+  [ -z "$(find . -name '.git-secret-hide.*' -print)" ]
+  [ ! -e "$TEST_SECOND_FILENAME" ]
+  [ -s "$(_get_encrypted_filename "$TEST_SECOND_FILENAME")" ]
+
+  run git secret hide -F -m
+  [ "$status" -eq 0 ]
+  grep -Fq "1 of 2 files are hidden." <<< "$output"
+}
+
+
+@test "hide safety: hide -c keeps ciphertext when plaintext is missing" {
+  set_state_secret_hide
+  local encrypted
+  encrypted=$(_get_encrypted_filename "$FILE_TO_HIDE")
+  cp "$encrypted" "$BATS_TEST_TMPDIR/original"
+  rm "$FILE_TO_HIDE"
+
+  run git secret hide -c
+  [ "$status" -ne 0 ]
+  cmp "$encrypted" "$BATS_TEST_TMPDIR/original"
 }
