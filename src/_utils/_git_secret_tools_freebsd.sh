@@ -3,7 +3,6 @@
 # support for freebsd. Mostly the same as MacOS.
 
 
-# shellcheck disable=SC1117
 function __temp_file_freebsd {
   local filename
   # man mktemp on FreeBSD:
