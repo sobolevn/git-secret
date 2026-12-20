@@ -6,7 +6,6 @@
 
 - Support specifying keys by fingerprint in `tell` and `removeperson`
 - When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
-- `tell` and `removeperson` now check every email or fingerprint given, not only the first
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
 
 ### Bugfixes
@@ -25,6 +24,7 @@
 - `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
   no longer ignores files with the same name in subdirectories
 - Detect gpg 3.x and later as newer than 2.1, so `--pinentry-mode loopback` is still used
+- `tell` and `removeperson` now check every email or fingerprint given, not only the first
 - `whoknows -l` shows the right expiry when one user's email contains another's,
   like `user@x` and `auser@x` (#1020)
 - `tell`, `removeperson` and `hide` find keys by exact email, so `user@x`
