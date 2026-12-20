@@ -38,3 +38,10 @@
   using `gpg --full-generate-key` with name 'user5', no email address, 
   the comment 'comment comment', and the passphrase 'user5pass'.  
   
+
+* auser1 has only a public key, for 'auser1 <auser1@gitsecret.io>'. Its
+  email ends with user1's, so a plain gpg search for user1@gitsecret.io
+  also finds it. Its key expires on 2040-01-01 (12:00 UTC), unlike
+  user1's. It is for testing `whoknows -l` (#1020). It was created with
+  `gpg --quick-generate-key "auser1 <auser1@gitsecret.io>" rsa2048 default 20400101T120000`
+  and the passphrase 'auser1pass'.
