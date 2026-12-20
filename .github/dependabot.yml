@@ -53,6 +53,11 @@ updates:
 # Docker CI:
 
 - package-ecosystem: docker
+  directory: ".ci/docker-ci/arch"
+  schedule:
+    interval: weekly
+
+- package-ecosystem: docker
   directory: ".ci/docker-ci/alpine"
   schedule:
     interval: weekly
