@@ -27,14 +27,14 @@ For development of `git-secret` you should have these tools locally:
 
 - git
 - bash
-- gawk
-- gnupg (or gnupg2), see below if not packaged by your distribution/OS (i.e. MacOS)
+- gawk (on MacOS: `brew install gawk`)
+- gnupg (or gnupg2) (on MacOS: `brew install gnupg`)
 - sha256sum (on freebsd and MacOS `shasum` is used instead)
 - make
 
-To test `git-secret` you will need:
-
-- [docker](https://www.docker.com/)
+`make test` needs only the tools above.
+Some other targets run their tools in [docker](https://www.docker.com/):
+`make lint`, `make build-man` and `make docker-ci`.
 
 ### Code style
 
@@ -80,20 +80,22 @@ lean heavily on git and widely-used Unix command features instead of re-implemen
 
 1. Make changes to the git secret files that need to be changed
 
-2. When making changes to any files inside `src/`, for changes to take effect you will need to rebuild the `git-secret` script with `make clean && make build`
+2. When you change files in `src/`, run `make build` to rebuild the `git-secret` script before trying it by hand.
+   (`make test` rebuilds it for you.)
 
-3. Run `shellcheck` against all your changes with `make lint`.
-   You should also check your changes for spelling errors using 'aspell -c filename'.
+3. If you have docker, run `make lint` to check shell scripts and Dockerfiles.
+   If not, you can check a shell script with `shellcheck -s bash -S style -a <file>`, the same options `make lint` uses.
+   To spell-check Markdown you changed, such as a man page source, you can use
+   `aspell --mode=markdown check <file>` (install with `brew install aspell` or `apt install aspell aspell-en`).
 
 4. Add an entry to CHANGELOG.md, referring to the related issue # if appropriate
 
 5. Change the `man` source file(s) (we write them in markdown) in `man/man1` and `man/man7` to document your changes if appropriate
 
-6. Now, add all your files to the commit with `git add --all` and commit changes with `git commit`.
-   Write a good commit message which explains your work
+6. Run the tests with `make test` before committing. It rebuilds `git-secret` first.
 
-7. When running `git commit` the tests will run automatically, your commit will be canceled if they fail.
-   You can run the tests manually with `make clean build test`.
+7. Now, add all your files to the commit with `git add --all` and commit changes with `git commit`.
+   Write a good commit message which explains your work
 
 8. Push to your repository, and make a pull-request against `master` branch. It's ideal to have one commit per pull-request,
 but don't worry, it's easy to `squash` PRs into a small number of commits when they're merged.
@@ -125,32 +127,34 @@ output from commands.
 
 To create a new release, (you'll first need permission to commit to the repo, of course):
 
-Update the content of `CHANGELOG.md` for the release (this should be a matter of changing headers),
-and update the version string in `src/version.sh`.
+1. On `master`, update `CHANGELOG.md` for the release (this should be a matter of changing headers),
+   and update the version string in `src/version.sh`. Commit, push to GitHub, and wait for CI to pass.
 
-When creating a commit inside the `master` branch (it is usually a documentation and changelog update with the version bump inside `src/version.sh`).
+2. Tag that commit and push the tag, for example:
 
-Then, push your code to GitHub. It will start the CI.
+   ```bash
+   git tag v0.5.1
+   git push origin v0.5.1
+   ```
 
-After all the checks have executed, GitHub Actions will test and build releases for specific platforms.
+   Pushing a tag that starts with `v` starts the `release` workflow, which builds and publishes the packages.
 
-While CI is doing it's building and testing, finish the release on github by pushing the new tag with:
-
-```bash
-git push --tags
-```
-
-and then go to https://github.com/sobolevn/git-secret/releases to see that the new release is created. It might take some time.
+3. Create the GitHub release for the tag by hand, at https://github.com/sobolevn/git-secret/releases
+   or with `gh release create v0.5.1`. The workflow job that used to do this is commented out.
 
 #### GitHub automated releases
 
 We use GitHub actions to run the release process.
 We use `artifactory` as an environment for the release.
 You would need to get a review before release would be possible.
+Currently only `apk` packages are released; the `deb` and `rpm` builds are commented out in `release.yml`.
 
-It can be reproduced locally with `make release`, but you will need `SECRETS_ARTIFACTORY_CREDENTIALS`.
+It can be reproduced locally with `SECRETS_RELEASE_TYPE=apk make release` (or `deb` or `rpm`),
+which needs docker and `SECRETS_ARTIFACTORY_CREDENTIALS`.
+Set `SECRETS_DEPLOY_DRY_RUN=1` to build the packages without publishing them.
 
-After packages are released to https://gitsecret.jfrog.io we trigger `release-ci` workflow to test that installation works correctly.
+The `release-ci` workflow tests that the packages at https://gitsecret.jfrog.io install correctly.
+It runs nightly, when the build scripts change, and when started by hand.
 
 #### Manual releases
 
@@ -161,7 +165,7 @@ and `brew bump-formula-pr --help`
 
 ### Downstream Packages
 
-There are several distributions and packaging systems that may already have git-secret packaged for your distribution (although sometimes their versions are not the most current, and we recommend all users upgrade to 0.2.5 or above).
+There are several distributions and packaging systems that may already have git-secret packaged for your distribution (although sometimes their versions are not the most current, and we recommend all users upgrade to the latest release).
 
 ### Notes to Downstream Packagers (Those who make packages for specific OSes/distributions)
 
