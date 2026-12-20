@@ -593,30 +593,35 @@ function _get_user_key_expiry {
 }
 
 
+# The _assert_keyring_* functions take: homedir keyring_name email...
+# Every remaining argument is an email or fingerprint to check.
+
 function _assert_keyring_contains_emails {
   local homedir="$1"
   local keyring_name="$2"
-  local emails="$3"
+  shift 2
 
-  # 1 here means 'expect $emails in keyring':
-  _assert_keyring_emails "$homedir" "$keyring_name" "$emails" 1
+  # expect each email in keyring exactly once:
+  _assert_keyring_emails "$homedir" "$keyring_name" 1 0 "$@"
 }
 
 
 function _assert_keyring_doesnt_contain_emails {
   local homedir="$1"
   local keyring_name="$2"
-  local emails="$3"
+  shift 2
 
-  # 0 here means 'don't expect $emails in keyring':
-  _assert_keyring_emails "$homedir" "$keyring_name" "$emails" 0
+  # don't expect any of the emails in keyring:
+  _assert_keyring_emails "$homedir" "$keyring_name" 0 0 "$@"
 }
 
 function _assert_keyring_contains_emails_at_least_once {
-  local homedir=$1
-  local keyring_name=$2
-  local emails=$3
-  _assert_keyring_emails "$homedir" "$keyring_name" "$emails" 1 1 # expect the email at least once in the keyring
+  local homedir="$1"
+  local keyring_name="$2"
+  shift 2
+
+  # expect each email in keyring at least once:
+  _assert_keyring_emails "$homedir" "$keyring_name" 1 1 "$@"
 }
 
 
@@ -655,12 +660,13 @@ function _check_fingerprint_in_keyring {
 function _assert_keyring_emails {
   local homedir="$1"
   local keyring_name="$2"
-  local emails="$3"
   # set this to:
   # 0 to not expect the email in the keyring;
   # 1 to expect the email in the keyring
-  local expected="$4"
-  local allow_duplicates=$5 # set this to 0 to not allow duplicate emails in the keyring when processing assertion (optional)
+  local expected="$3"
+  local allow_duplicates="$4" # set this to 1 to allow more than one key per email in the keyring
+  shift 4
+  local emails=( "$@" ) # all remaining arguments
 
   local gpg_uids
   gpg_uids=$(_get_users_in_gpg_keyring "$homedir")
