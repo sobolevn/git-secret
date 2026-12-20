@@ -55,7 +55,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: Install deps
-      run: brew install gawk gnupg
+      run: brew install gawk gnupg parallel
     - name: Run checks
       run: SECRETS_TEST_VERBOSE=${{ matrix.test-verbose }} make test
 

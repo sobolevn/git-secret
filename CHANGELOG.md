@@ -24,6 +24,7 @@
 
 ### Misc
 
+- If GNU parallel is installed, run test files in parallel, one per CPU; `TEST_JOBS` sets how many
 - NOTE: Arch instructions now say to install from source
 - Run tests on Arch Linux again (#916)
 - Run tests on Gentoo (#970)
