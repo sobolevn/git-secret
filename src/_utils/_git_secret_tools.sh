@@ -514,8 +514,12 @@ function _secrets_dir_is_not_ignored {
   local git_secret_dir
   git_secret_dir=$(_get_secrets_dir)
 
-  if _check_ignore "$git_secret_dir"; then
+  local ignore_status=0
+  _check_ignore "$git_secret_dir" || ignore_status=$?
+  if [[ "$ignore_status" -eq 0 ]]; then
     _abort "entry already in .gitignore: $git_secret_dir"
+  elif [[ "$ignore_status" -ne 1 ]]; then
+    _abort "unable to check ignore status: $git_secret_dir" "$ignore_status"
   fi
 }
 
