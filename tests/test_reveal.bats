@@ -45,6 +45,58 @@ function teardown {
 }
 
 
+@test "run 'reveal' with a symlink in place of the file" {
+  local outside
+  outside=$(mktemp -d /tmp/git-secret-outside.XXXXXX)
+  echo "outside content" > "$outside/file"
+  rm -f "$FILE_TO_HIDE"
+  ln -s "$outside/file" "$FILE_TO_HIDE"
+
+  local password=$(test_user_password "$TEST_DEFAULT_USER")
+  run git secret reveal -f -d "$TEST_GPG_HOMEDIR" -p "$password"
+  local outside_content=$(cat "$outside/file")
+  rm -f "$FILE_TO_HIDE"
+  rm -rf "$outside"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+  [ "$outside_content" == "outside content" ]
+}
+
+
+@test "run 'reveal' with a path outside the repo" {
+  local name="outside-$RANDOM"
+  cp "$(_get_encrypted_filename "$FILE_TO_HIDE")" "../$name$SECRETS_EXTENSION"
+  echo "../$name" >> "$(_get_secrets_dir_paths_mapping)"
+
+  local password=$(test_user_password "$TEST_DEFAULT_USER")
+  run git secret reveal -d "$TEST_GPG_HOMEDIR" -p "$password"
+  local revealed_outside=0
+  [ -f "../$name" ] && revealed_outside=1
+  rm -f "../$name" "../$name$SECRETS_EXTENSION"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+  [ "$revealed_outside" -eq 0 ]
+}
+
+
+@test "run 'reveal' with '-F' and a symlink in place of a file" {
+  local outside
+  outside=$(mktemp -d /tmp/git-secret-outside.XXXXXX)
+  echo "outside content" > "$outside/file"
+  rm -f "$FILE_TO_HIDE"
+  ln -s "$outside/file" "$FILE_TO_HIDE"
+
+  local password=$(test_user_password "$TEST_DEFAULT_USER")
+  run git secret reveal -F -f -d "$TEST_GPG_HOMEDIR" -p "$password"
+  local outside_content=$(cat "$outside/file")
+  rm -f "$FILE_TO_HIDE"
+  rm -rf "$outside"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+  [ "$outside_content" == "outside content" ]
+}
+
+
 @test "run 'reveal' with bad arg" {
   local password=$(test_user_password "$TEST_DEFAULT_USER")
   run git secret reveal -Z -d "$TEST_GPG_HOMEDIR" -p "$password"
