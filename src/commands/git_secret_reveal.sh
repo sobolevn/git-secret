@@ -63,6 +63,14 @@ function reveal {
       _abort "cannot decrypt to secret version of file: $filename"
     fi
 
+    # Only write regular files inside the repo. If the directory is missing,
+    # gpg can't write there, and _decrypt reports the missing encrypted file.
+    if [[ -d "$(dirname -- "$path")" ]] &&
+       { ! _is_path_in_repo "$path" || { [[ -e "$path" ]] && [[ ! -f "$path" ]]; }; }; then
+      _warn_or_abort "not a regular file inside the repo: $filename" "1" "$force_continue"
+      continue
+    fi
+
     # The parameters are: filename, write-to-file, force, homedir, passphrase, error_ok
     _decrypt "$path" "1" "$force" "$homedir" "$passphrase" "$force_continue"
 
