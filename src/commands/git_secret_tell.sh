@@ -99,7 +99,6 @@ function tell {
     local exit_code=0
     if [[ -z "$homedir" ]]; then
       $SECRETS_GPG_COMMAND --export -a "${fingerprints[@]}" > "$keyfile" 3>&- || exit_code=$?
-      exit_code=$?
     else
       # This means that homedir is set as an extra argument via `-d`:
       # we no longer use --no-permission-warning here, for #811
