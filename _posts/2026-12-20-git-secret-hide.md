@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'git-secret-hide'
-date: 2026-12-20 21:51:48 +0000
+date: 2026-12-20 22:52:41 +0000
 permalink: git-secret-hide
 categories: command
 ---
@@ -50,7 +50,7 @@ not be been modified since the last time they were encrypted.
 ## OPTIONS
 
     -v  - verbose, shows extra information.
-    -c  - deletes encrypted files before creating new ones.
+    -c  - re-encrypts all files, even with -m.
     -F  - forces hide to continue if a file to encrypt is missing.
     -P  - preserve permissions of unencrypted file in encrypted file.
     -d  - deletes unencrypted files after encryption.
