@@ -177,11 +177,12 @@ function get_gpg_public_fingerprint_by_email {
 
 
 
-# Creates a gpg wrapper that fails (exit 2) when called with argument "$1",
-# and otherwise runs the real gpg. Prints the wrapper's path.
+# Creates a gpg wrapper that exits with "$2" (default 2) when called with
+# argument "$1", and otherwise runs the real gpg. Prints the wrapper's path.
 # The path has no spaces, because SECRETS_GPG_COMMAND is used unquoted.
 function make_gpg_failing_on {
   local fail_arg="$1"
+  local fail_exit_code="${2:-2}"
   local dir
   dir=$(mktemp -d /tmp/git-secret-fake-gpg.XXXXXX)
   cat > "$dir/gpg" <<EOF
@@ -189,7 +190,7 @@ function make_gpg_failing_on {
 for arg in "\$@"; do
   if [[ "\$arg" == '$fail_arg' ]]; then
     echo 'gpg: simulated failure' >&2
-    exit 2
+    exit $fail_exit_code
   fi
 done
 exec "$SECRETS_GPG_COMMAND" "\$@"

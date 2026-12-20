@@ -67,7 +67,10 @@ function reveal {
     _decrypt "$path" "1" "$force" "$homedir" "$passphrase" "$force_continue"
 
     if [[ ! -f "$path" ]]; then
-      _warn_or_abort "cannot find decrypted version of file: $filename" "2" "$force_continue"
+      # gpg can exit 0 without writing the file (see #238, #871), so say what to check:
+      _warn_or_abort "cannot find decrypted version of file: $filename
+gpg did not create it. Run 'git secret reveal -v' to see gpg's output,
+and check your gpg version and that the right private key is imported." "2" "$force_continue"
     else
       counter=$((counter+1))
       local secret_file
