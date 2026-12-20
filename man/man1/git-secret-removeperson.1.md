@@ -15,7 +15,14 @@ If you remove a user's access with `git-secret-removeperson`, and then run `git-
 that user will no longer be able user to decrypt the hidden files.
 
 If there are two keys for one email in the `git-secret` keyring, either key can decrypt the files.
-Removing that email removes both keys; to remove only one, use its fingerprint.
+Removing that email removes both keys; to remove only one, use its fingerprint:
+
+    git secret removeperson user@example.com     # removes every key for user@example.com
+    git secret removeperson 3FAE6A8D2B4E9C1F0A7D5E6B8C9D0E1F2A3B4C5D
+
+To see the fingerprints of the keys in the `git-secret` keyring, run this from the top of the repo:
+
+    gpg --homedir .gitsecret/keys --fingerprint
 
 
 ## OPTIONS
