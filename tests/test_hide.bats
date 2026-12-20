@@ -410,7 +410,10 @@ function teardown {
   encrypted=$(_get_encrypted_filename "$FILE_TO_HIDE")
   cp "$encrypted" "$BATS_TEST_TMPDIR/original"
 
-  # Simulate GPG writing partial output before failing.
+  # For FAIL_INPUT, write partial data to the -o path before returning an
+  # error. This checks that hide preserves the previous ciphertext even
+  # when GPG creates output. Delegate all other calls to the real GPG so
+  # we can verify that -F continues with the second file.
   cat > "$BATS_TEST_TMPDIR/fail-gpg" <<'SCRIPT'
 #!/usr/bin/env bash
 args=("$@")
