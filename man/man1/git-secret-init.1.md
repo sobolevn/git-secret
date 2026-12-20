@@ -28,7 +28,7 @@ Otherwise,
         .gitsecret/keys/crls.d/
         !*.secret
 
-gpg creates the first four in `.gitsecret/keys` as it works: `random_seed` holds its random state,
+gpg may create one or more of the first four in `.gitsecret/keys` as it works: `random_seed` holds its random state,
 the `~` files are backups made when the keyring changes, and `crls.d/` caches certificate revocation lists.
 They are local files that should not be committed.
 The last line keeps encrypted `.secret` files from being ignored.
