@@ -1,4 +1,4 @@
-FROM debian:13.3-slim
+FROM debian:13.6-slim
 
 LABEL maintainer="mail@sobolevn.me"
 LABEL vendor="git-secret team"
@@ -17,7 +17,7 @@ RUN apt-get update \
   # Cleaning cache:
   && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && apt-get clean -y && rm -rf /var/lib/apt/lists/* \
-  && adduser --disabled-password nonroot \
-  && adduser nonroot sudo \
+  && useradd --uid 10001 --create-home --groups sudo nonroot \
   && echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
-USER nonroot
+# Use a consistent non-root UID across test images (hadolint DL3066).
+USER 10001

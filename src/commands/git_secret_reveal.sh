@@ -33,7 +33,7 @@ function reveal {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = '--' ] && shift
+  [[ "$1" = '--' ]] && shift
 
   _user_required
 
@@ -46,7 +46,7 @@ function reveal {
   local to_show=( "$@" )
   local path_prepend_func='_prepend_relative_root_path'
 
-  if [ ${#to_show[@]} -eq 0 ]; then
+  if [[ ${#to_show[@]} -eq 0 ]]; then
     path_prepend_func='_prepend_root_path'
     while read -r record; do
       to_show+=("$record")  # add record to array

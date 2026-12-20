@@ -25,7 +25,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Shellcheck and Hadolint
       run: make lint
 
@@ -44,7 +44,7 @@ jobs:
           - rocky
           - ubuntu
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Run checks
       run: SECRETS_DOCKER_ENV="${{ matrix.docker-env }}" make docker-ci
 
@@ -55,7 +55,7 @@ jobs:
       matrix:
         test-verbose: [0, 1]
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Install deps
       run: brew install gawk gnupg
     - name: Run checks
@@ -64,7 +64,7 @@ jobs:
   freebsd-ci:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Run checks
       id: test
       uses: vmactions/freebsd-vm@v1
@@ -76,12 +76,12 @@ jobs:
   windows-wsl-ci:
     runs-on: windows-latest
     steps:
-    - uses: Vampire/setup-wsl@v6
+    - uses: Vampire/setup-wsl@v7
       with:
         distribution: Ubuntu-22.04
         update: 'true'
         additional-packages: gnupg make man git gawk file
     - run: git config --global core.autocrlf input
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - shell: wsl-bash {0}
       run: make test

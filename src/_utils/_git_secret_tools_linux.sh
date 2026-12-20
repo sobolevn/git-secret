@@ -38,7 +38,7 @@ function __get_octal_perms_linux {
   local stat_is_busybox
   stat_is_busybox=$(_exe_is_busybox "stat")
   local perms   # a string like '644'
-  if [ "$stat_is_busybox" -eq 1 ]; then
+  if [[ "$stat_is_busybox" -eq 1 ]]; then
     # special case for busybox, which doesn't understand --format
     perms=$(stat -c '%a' "$filename")
   else
@@ -49,7 +49,7 @@ function __get_octal_perms_linux {
 
 function __epoch_to_date_linux {
   local epoch=$1;
-  if [ -z "$epoch" ]; then
+  if [[ -z "$epoch" ]]; then
     echo ''
   else
     local cmd="date +%F -d @$epoch"

@@ -43,7 +43,7 @@ function __get_octal_perms_freebsd {
 
 function __epoch_to_date_freebsd {
   local epoch=$1;
-  if [ -z "$epoch" ]; then
+  if [[ -z "$epoch" ]]; then
     echo ''
   else
     local cmd="date -I -r $epoch"
