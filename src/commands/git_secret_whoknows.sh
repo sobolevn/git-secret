@@ -16,9 +16,9 @@ function whoknows {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = "--" ] && shift
+  [[ "$1" = "--" ]] && shift
 
-  if [ $# -ne 0 ]; then
+  if [[ $# -ne 0 ]]; then
     _abort "whoknows does not understand params: $*"
   fi
 

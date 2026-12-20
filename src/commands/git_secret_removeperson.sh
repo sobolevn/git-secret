@@ -13,7 +13,7 @@ function removeperson {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = "--" ] && shift
+  [[ "$1" = "--" ]] && shift
 
   _user_required
 
@@ -22,7 +22,7 @@ function removeperson {
   local emails=( "$@" )
 
   if [[ ${#emails[@]} -eq 0 ]]; then
-    _abort "at least one email is required for removeperson."
+    _abort "at least one email or fingerprint is required for removeperson."
   fi
   # Getting the local git-secret `gpg` key directory:
   local secrets_dir_keys

@@ -36,7 +36,7 @@ function gitignore_add_pattern {
   gitignore_file_path=$(_prepend_root_path '.gitignore')
 
   _maybe_create_gitignore
-  _gawk_inplace -v pattern="$pattern" "'$AWK_ADD_TO_GITIGNORE'" "$gitignore_file_path"
+  _gawk_inplace -v "pattern=$pattern" "$AWK_ADD_TO_GITIGNORE" "$gitignore_file_path"
 }
 
 function init {
@@ -51,9 +51,9 @@ function init {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = '--' ] && shift
+  [[ "$1" = '--' ]] && shift
 
-  if [ $# -ne 0 ]; then
+  if [[ $# -ne 0 ]]; then
     _abort "init does not understand params: $*"
   fi
 

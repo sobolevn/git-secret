@@ -1,10 +1,12 @@
 # Initially copied from
 # https://github.com/jordansissel/fpm/blob/master/Dockerfile
-FROM alpine:3.16.2
+FROM alpine:3.24.1
 
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 ENV CODE_DIR='/code'
+# This setting names a command or directory, not a credential.
+# hadolint ignore=DL3064
 ENV SECRETS_PROJECT_ROOT="$CODE_DIR"
 ENV NFPM_VERSION='2.15.1'
 
@@ -12,7 +14,6 @@ RUN apk add --no-cache --update \
     # fpm deps:
     ruby \
     ruby-dev \
-    ruby-etc \
     gcc \
     libffi-dev \
     make \
