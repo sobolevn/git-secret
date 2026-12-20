@@ -2,6 +2,11 @@
 
 ## {{Next Version}}
 
+### Bugfixes
+
+- `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
+  no longer ignores files with the same name in subdirectories
+
 ### Misc
 
 - NOTE: Arch instructions now say to install from source. Arch tests removed temporarily (#916)
