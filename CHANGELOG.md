@@ -6,47 +6,62 @@
 
 - `init` also adds gpg's keyring backups (`pubring.gpg~`, `pubring.kbx~`) and CRL cache (`crls.d/`)
   in `.gitsecret/keys` to `.gitignore`, and the docs explain these files (#566, #705)
+- Have `hide -v` show output from gnupg
+- Support directories and filenames with spaces (#135)
 
 ### Bugfixes
 
-- Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)
+Files and paths:
+
 - `add` and `hide` only accept regular files inside the repo, not symlinks
 - `reveal` only writes regular files inside the repo, not symlinks
-- `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)
-- When gpg exits successfully but doesn't create the revealed file, `reveal` says what to check (#871)
-- When git can't find the repo, show git's error, which may say why (#891)
-- `tell` and `removeperson` report gpg errors (such as a read-only keyring) instead of exiting silently (#984)
-- `whoknows -l` shows the right expiry when one user's email contains another's,
-  like `user@x` and `auser@x` (#1020)
-- `tell`, `removeperson` and `hide` find keys by exact email, so `user@x`
-  no longer also matches `auser@x`; `hide` encrypts to every key of an email
-- `hide`, `cat`, `changes`, `clean` and `remove` work on files named like
-  options, such as `-e`
-- `tell` and `removeperson` now check every email or fingerprint given, not only the first
-- When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
-- Fix `reveal` and `cat` of a file in a nested dir when run from a repo subdir
-- Report gpg errors when listing public keys, instead of exiting silently
 - `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
   no longer ignores files with the same name in subdirectories
+- Fix `reveal` and `cat` of a file in a nested dir when run from a repo subdir
+- Handle secret files whose names look like options, such as `-e` or `-n`:
+  `hide`, `cat`, `changes`, `clean` and `remove` work on them
+
+Keys and users:
+
+- `tell`, `removeperson` and `hide` find keys by exact email, so `user@x`
+  no longer also matches `auser@x`; `hide` encrypts to every key of an email
+- `whoknows -l` shows the right expiry when one user's email contains another's,
+  like `user@x` and `auser@x` (#1020)
+- `tell` and `removeperson` now check every email or fingerprint given, not only the first
+- When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
 - Detect gpg 3.x and later as newer than 2.1, so `--pinentry-mode loopback` is still used
-- Handle secret files whose names look like options, such as `-e` or `-n`
+
+Error messages:
+
+- `tell` and `removeperson` report gpg errors (such as a read-only keyring) instead of exiting silently (#984)
+- Report gpg errors when listing public keys, instead of exiting silently
+- When gpg exits successfully but doesn't create the revealed file, `reveal` says what to check (#871)
+- Improve error messaging when we cannot find git repo (#874)
+- When git can't find the repo, show git's error, which may say why (#891)
 
 ### Misc
 
-- NOTE: Arch instructions now say to install from source
-- Run tests on Arch Linux again (#916)
-- Run tests on Gentoo (#970)
-- support directories and filenames with spaces (#135)
-- Improve error messaging when we cannot find git repo (#874)
-- Temporarily disable apk builds on alpine (#881)
-- Have `hide -v` show output from gnupg
-- Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
-- Docs: how to limit the permissions of revealed files, with `reveal -P` or a stricter umask
-- Remove the unused `_set_config` and `__replace_in_file_*` helpers
-- Documentation updates and fixes
+Documentation:
+
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
 - Docs say that after `removeperson`, the secrets themselves should be changed too
+- Docs: how to limit the permissions of revealed files, with `reveal -P` or a stricter umask
 - Install docs list all dependencies, including `bash` and `gawk`, and `make` for manual installs (#949)
+- NOTE: Arch instructions now say to install from source
+- Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)
+- Documentation updates and fixes
+
+Build and tests:
+
+- `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)
+- Run tests on Arch Linux again (#916)
+- Run tests on Gentoo (#970)
+- Temporarily disable apk builds on alpine (#881)
+
+Internal:
+
+- Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
+- Remove the unused `_set_config` and `__replace_in_file_*` helpers
 
 
 ## 0.5.0
