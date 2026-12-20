@@ -8,15 +8,13 @@
 
 set -e
 
-function run_tests {
+run_tests() (
   # Runs bats on the given test files in a new directory of their own,
   # so that runs at the same time can't interfere with each other.
   # Keep it short: gpg-agent's socket paths inside it have a length limit.
-  local run_dir
   run_dir=$(mktemp -d /tmp/git-secret-test.XXXXXX)
-  # shellcheck disable=SC2064
-  trap "rm -rf '${run_dir}'" EXIT
-  local test_dir="${run_dir}/this dir has spaces"
+  trap 'rm -rf "${run_dir}"' EXIT
+  test_dir="${run_dir}/this dir has spaces"
 
   mkdir -p "${test_dir}"
   echo "# created dir: ${test_dir}"
@@ -36,24 +34,18 @@ function run_tests {
   #  (IE, like: `echo '# message here' >&3`).
   # bats ... 3>&1 shows diagnostic output
   bats "$@" 3>&1
-}
+)
 
-if [[ $# -gt 0 ]]; then
-  ( run_tests "$@" )
+if [[ $# -eq 0 && "${TEST_JOBS:-}" != 1 ]] &&
+   parallel --version 2>/dev/null | grep -q 'GNU parallel'; then
+  echo "# running test files with GNU parallel"
+  # Largest files first, so that the last ones to start are short.
+  # parallel prints each file's output when it is done,
+  # and exits non-zero if any file fails.
+  grep -c '^@test' "${SECRETS_PROJECT_ROOT}"/tests/*.bats |
+    sort -t: -k2 -rn | sed 's/:[0-9]*$//' |
+    parallel --will-cite --jobs "${TEST_JOBS:-100%}" "${BASH:-bash}" "$0" {}
   exit
 fi
 
-if [[ "${TEST_JOBS:-}" == 1 ]] ||
-   ! parallel --version 2>/dev/null | grep -q 'GNU parallel'; then
-  ( run_tests "${SECRETS_PROJECT_ROOT}/tests" )
-  exit
-fi
-
-echo "# running test files with GNU parallel"
-# Largest files first, so that the last ones to start are short.
-# parallel prints each file's output when it is done,
-# and exits non-zero if any file fails.
-for file in "${SECRETS_PROJECT_ROOT}"/tests/*.bats; do
-  echo "$(grep -c '^@test' "$file") $file"
-done | sort -rn | cut -d' ' -f2- | \
-  parallel --will-cite --jobs "${TEST_JOBS:-100%}" "${BASH:-bash}" "$0" {}
+run_tests "${@:-${SECRETS_PROJECT_ROOT}/tests}"
