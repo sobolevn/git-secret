@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'git-secret-removeperson'
-date: 2026-12-20 15:33:14 +0000
+date: 2026-12-20 16:03:49 +0000
 permalink: git-secret-removeperson
 categories: command
 ---
@@ -18,8 +18,9 @@ git-secret-removeperson - removes user's public key from repo keyring.
 
 This command is used to begin the process of disallowing a user from encrypting and decrypting secrets with `git-secret`.
 
-If you remove a user's access with `git-secret-removeperson`, and then run `git-secret-reveal` and `git-secret-hide -r`,
-that user will no longer be able user to decrypt the hidden files.
+If you remove a user's access with `git-secret-removeperson`, and then run `git-secret-reveal` and `git-secret-hide`,
+that user will not be able to decrypt the newly encrypted files.
+You should also change the secrets themselves, such as passwords and API keys.
 
 If there are two keys for one email in the `git-secret` keyring, either key can decrypt the files.
 Removing that email removes both keys; to remove only one, use its fingerprint:
