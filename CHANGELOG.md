@@ -35,6 +35,7 @@
 - Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
 - Remove the unused `_set_config` and `__replace_in_file_*` helpers
 - Documentation updates and fixes
+- Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
 
 
 ## 0.5.0

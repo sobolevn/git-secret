@@ -37,7 +37,7 @@ to decrypt all the secret files.
 
 How's that? Basically, it uses `gpg` to encrypt files with the 
 public keys of the users that you trust, and which you have specified with
-`git secret tell email@address.id`.
+`git secret tell email@address.id` (or the fingerprint of their key).
 Then these users can decrypt these files using their personal secret key. 
 
 Why deal with all this private/public key stuff? 

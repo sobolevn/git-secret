@@ -9,6 +9,10 @@ git-secret-whoknows - print email for each key in the keyring.
 ## DESCRIPTION
 `git-secret-whoknows` - print email addresses allowed to access the secrets in this repo.
 
+To see the fingerprint of each key as well, for use with `tell` or `removeperson`, run this from the top of the repo:
+
+    gpg --homedir .gitsecret/keys --fingerprint
+
 
 ## OPTIONS
 
