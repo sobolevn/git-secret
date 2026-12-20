@@ -19,6 +19,7 @@ function git_version_ge_2_28_0_for {
   # The subshell keeps the fake 'git' away from the rest of the test.
   local fake_version="$1"
   (
+    # shellcheck disable=SC2329  # called by is_git_version_ge_2_28_0
     function git { echo "git version $fake_version"; }
     is_git_version_ge_2_28_0
   )
