@@ -131,7 +131,7 @@ git secret reveal -p "$GPG_PASSPHRASE"
 
 Don't run the script with `set -x`, and don't print these variables, or the key and passphrase will appear in your build log.
 
-If your CI/CD doesn't allow multi-line values, store the key on one line instead:
+If your CI/CD doesn't allow multi-line values, extract the key to one line instead:
 
 ```shell
 gpg --armor --export-secret-key myapp@example.com | tr '\n' ','
