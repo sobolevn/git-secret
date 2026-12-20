@@ -28,7 +28,7 @@
 - NOTE: Arch instructions now say to install from source
 - Run tests on Arch Linux again (#916)
 - Run tests on Gentoo (#970)
-- NOTE: there is an issue when repo directory (or a parent dir) contains a space (#135)
+- support directories and filenames with spaces (#135)
 - Improve error messaging when we cannot find git repo (#874)
 - Temporarily disable apk builds on alpine (#881)
 - Have `hide -v` show output from gnupg
