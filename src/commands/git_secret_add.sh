@@ -39,8 +39,11 @@ function add {
     fi
 
     # Checking that file is valid:
-    if [[ ! -f "$path" ]]; then
+    if [[ ! -e "$path" ]] && [[ ! -L "$path" ]]; then
       _abort "file not found: $item"
+    fi
+    if ! _is_regular_file_in_repo "$path"; then
+      _abort "not a regular file inside the repo: $item"
     fi
 
     # Collect files that are not ignored yet:
