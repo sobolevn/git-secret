@@ -43,6 +43,7 @@
 - If GNU parallel is installed, run test files in parallel, one per CPU;
   the environment variable `SECRETS_TEST_JOBS` sets how many
 - Have `hide -v` show output from gnupg
+- The CI/CD example in git-secret(7) imports the private key without writing it to a file
 - Improve error messaging when we cannot find git repo (#874)
 - Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
 - Remove the unused `_set_config` and `__replace_in_file_*` helpers
