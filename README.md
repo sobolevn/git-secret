@@ -17,11 +17,11 @@ allowing users you trust to access encrypted data using pgp and their secret key
 
 With `git-secret`, changes to access rights are simplified, and private-public key issues are handled for you.
 
-When someone's permission is revoked, secrets do not need to be changed with `git-secret` -
-just remove their key from the repo's keyring using `git secret removeperson their@email.com` (or the key's fingerprint),
-re-encrypt the files, and they won't be able to decrypt secrets anymore.
-If you think the user might have copied the secrets or keys when they had access, then
-you should also change the secrets.
+When someone's permission is revoked, remove their key from the repo's keyring using
+`git secret removeperson their@email.com` (or the key's fingerprint) and re-encrypt the files,
+so they can't decrypt new versions of the files.
+They can still decrypt older versions in git history, which were encrypted to their key,
+so also change the secrets themselves.
 
 
 ## Preview
