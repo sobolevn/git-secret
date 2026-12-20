@@ -41,6 +41,7 @@
 - Remove the unused `_set_config` and `__replace_in_file_*` helpers
 - Documentation updates and fixes
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
+- Docs say that after `removeperson`, the secrets themselves should be changed too
 
 
 ## 0.5.0
