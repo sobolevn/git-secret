@@ -37,6 +37,8 @@
 - `tell`, `removeperson` and `hide` find keys by exact email, so `user@x`
   no longer also matches `auser@x`
 - `add`, `hide`, and `reveal` only read and write regular files inside the repo
+- `SECRETS_VERBOSE` and `SECRETS_GPG_ARMOR` are compared as strings, so their values are never
+  evaluated as bash arithmetic, which could run commands in them
 
 ### Misc
 
