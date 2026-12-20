@@ -46,6 +46,7 @@
 - Documentation updates and fixes
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
 - Docs say that after `removeperson`, the secrets themselves should be changed too
+- Install docs list all dependencies, including `bash` and `gawk`, and `make` for manual installs (#949)
 
 
 ## 0.5.0
