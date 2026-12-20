@@ -83,9 +83,10 @@ lean heavily on git and widely-used Unix command features instead of re-implemen
 2. When you change files in `src/`, run `make build` to rebuild the `git-secret` script before trying it by hand.
    (`make test` rebuilds it for you.)
 
-3. Run `make lint` to check shell scripts and Dockerfiles (runs in docker).
-   Without docker, use `shellcheck -s bash -S style -a <file>`, the same options `make lint` uses.
-   You should also check your changes for spelling errors using `aspell -c <file>`.
+3. If you have docker, run `make lint` to check shell scripts and Dockerfiles.
+   If not, you can check a shell script with `shellcheck -s bash -S style -a <file>`, the same options `make lint` uses.
+   To spell-check Markdown you changed, such as a man page source, you can use
+   `aspell --mode=markdown check <file>` (install with `brew install aspell` or `apt install aspell aspell-en`).
 
 4. Add an entry to CHANGELOG.md, referring to the related issue # if appropriate
 
