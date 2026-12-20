@@ -2,9 +2,14 @@
 
 # `SECRETS_PROJECT_ROOT` must be set before running the script.
 # If GNU parallel is installed, test files run at the same time, each in a
-# directory of its own; the environment variable `SECRETS_TEST_JOBS`
-# sets how many (default: one per CPU).
-# Without GNU parallel, or with `SECRETS_TEST_JOBS=1`, all files run in one bats run.
+# directory of its own. The environment variable `SECRETS_TEST_JOBS` sets
+# how many files run at once; it is passed to GNU parallel's `--jobs`:
+#   unset  one per CPU (`100%`)
+#   4      four at a time
+#   50%    half as many as there are CPUs
+#   +2     two more than there are CPUs (`-2`: two fewer)
+#   1      no GNU parallel: all files run in one bats run, as when
+#          GNU parallel is not installed
 # With arguments, runs bats on those test files only.
 
 set -e
