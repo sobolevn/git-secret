@@ -220,16 +220,14 @@ function _gawk_inplace {
 function _get_record_filename {
   # Returns 1st field from passed record
   local record="$1"
-  echo "${record%%:*}"
+  echo "$record" | awk -F: '{print $1}'
 }
 
 
 function _get_record_hash {
   # Returns 2nd field from passed record
   local record="$1"
-  local hash
-  IFS=: read -r _ hash _ <<< "$record"
-  echo "$hash"
+  echo "$record" | awk -F: '{print $2}'
 }
 
 
