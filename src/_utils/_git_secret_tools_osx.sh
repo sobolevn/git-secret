@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
 
-# shellcheck disable=SC1117
 function __temp_file_osx {
   local filename
   # man mktemp on OSX:
