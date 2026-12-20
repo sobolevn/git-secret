@@ -7,6 +7,9 @@
 - Support specifying keys by fingerprint in `tell` and `removeperson`
 - When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
+- Documentation updates: links point to the new site, sobolevn.me/git-secret;
+  updated contributor build, test and release steps; typo fixes
+- Document how to limit the permissions of revealed files, with `reveal -P` or a stricter umask
 
 ### Bugfixes
 
@@ -25,12 +28,12 @@
   no longer ignores files with the same name in subdirectories
 - Detect gpg 3.x and later as newer than 2.1, so `--pinentry-mode loopback` is still used
 - `tell` and `removeperson` now check every email or fingerprint given, not only the first
-- `whoknows -l` shows the right expiry when one user's email contains another's,
+- `whoknows -l` shows the right expiry when one user's email is a substring of another's,
   like `user@x` and `auser@x` (#1020)
 - `tell`, `removeperson` and `hide` find keys by exact email, so `user@x`
   no longer also matches `auser@x`; `hide` encrypts to every key of an email
-- `add` and `hide` only accept regular files inside the repo, not symlinks
-- `reveal` only writes regular files inside the repo, not symlinks
+- `add` and `hide` only accept regular files inside the repo
+- `reveal` only writes regular files inside the repo
 
 ### Misc
 
@@ -44,9 +47,7 @@
 - Run tests on Gentoo (#970)
 - Install docs list all dependencies, including `bash` and `gawk`, and `make` for manual installs (#949)
 - Arch instructions now say to install from source
-- Documentation updates and fixes
 - Docs say that after `removeperson`, the secrets themselves should be changed too
-- Docs: how to limit the permissions of revealed files, with `reveal -P` or a stricter umask
 
 
 ## 0.5.0
