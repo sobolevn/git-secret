@@ -62,6 +62,33 @@ function teardown {
 }
 
 
+@test "run 'tell' with an already-added email as the second argument" {
+  install_fixture_key "$TEST_SECOND_USER"
+  git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+
+  # every argument is checked, not only the first:
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_SECOND_USER" "$TEST_DEFAULT_USER"
+  [ "$status" -ne 0 ]
+
+  # and nothing is imported when a check fails:
+  run git secret whoknows
+  [[ "$output" != *"$TEST_SECOND_USER"* ]] || false
+
+  uninstall_fixture_key "$TEST_SECOND_USER"
+}
+
+
+@test "run 'tell' with an unknown email as the second argument" {
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER" "nobody@gitsecret.io"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"no key found in gpg user keyring for: nobody@gitsecret.io"* ]] || false
+
+  # the first email must not have been added:
+  run git secret whoknows
+  [[ "$output" != *"$TEST_DEFAULT_USER"* ]] || false
+}
+
+
 @test "fail on no users" {
   run _user_required
   [ "$status" -eq 1 ]
