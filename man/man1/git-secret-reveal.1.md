@@ -17,6 +17,23 @@ Therefore, for this operation to succeed, your personal keyring must contain a p
 matching one of the public keys which were used to encrypt the secrets --
 i.e., one of the public keys in your repo's `git-secret` keyring when the file was encrypted. 
 
+## PERMISSIONS OF REVEALED FILES
+
+Revealed files hold secrets, so keep them readable only by you. `gpg` creates them using your umask,
+which on most systems lets every user on the machine read them (`rw-r--r--`). `reveal -f` replaces
+existing files the same way, so permissions you set on a revealed file can be lost.
+
+With `-P`, each revealed file gets the permissions of its encrypted file. git only records whether a
+file is executable, so after a clone or checkout the encrypted files usually have `rw-r--r--` as well.
+Restrict them first, then reveal with `-P`:
+
+    chmod 600 path/to/file.secret    # git doesn't treat this as a change
+    git secret reveal -P
+
+Or run `reveal` with a strict umask, which works without `-P`:
+
+    (umask 077 && git secret reveal)
+
 
 
 ## OPTIONS
@@ -26,7 +43,7 @@ i.e., one of the public keys in your repo's `git-secret` keyring when the file w
     -d  - specifies `--homedir` option for the `gpg`, basically use this option if you store your keys in a custom location.
     -v  - verbose, shows extra information.
     -p  - specifies password for noinput mode, adds `--passphrase` option for `gpg`.
-    -P  - preserve permissions of encrypted file in unencrypted file.
+    -P  - preserve permissions of encrypted file in unencrypted file. See PERMISSIONS OF REVEALED FILES above.
     -h  - shows help.
 
 
