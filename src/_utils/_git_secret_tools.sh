@@ -913,13 +913,13 @@ function _decrypt {
 
     set +e   # disable 'set -e' so we can capture exit_code
   
-    #echo "# gpg passphrase: $passphrase" >&3
     local exit_code
     if [[ -n "$passphrase" ]]; then
-      exec 5<<<"$passphrase"  # use 5, because descriptors 3 and 4 are used by bats
-      $SECRETS_GPG_COMMAND "${args[@]}" --batch --yes --no-tty --passphrase-fd 5 "$encrypted_filename"
+      # Pipe the passphrase on stdin: printf is a builtin, so it never shows in `ps`,
+      # and unlike a here-string, bash 3.2 doesn't write it to a temp file (#781).
+      printf '%s\n' "$passphrase" | \
+        $SECRETS_GPG_COMMAND "${args[@]}" --batch --yes --no-tty --passphrase-fd 0 "$encrypted_filename"
       exit_code=$?
-      exec 5>&-   # close file descriptor 5
     else
       $SECRETS_GPG_COMMAND "${args[@]}" "$encrypted_filename"
       exit_code=$?
