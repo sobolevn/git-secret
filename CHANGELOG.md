@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- When git can't find the repo, show git's error, which may say why (#891)
 - `tell` and `removeperson` report gpg errors (such as a read-only keyring) instead of exiting silently (#984)
 - `whoknows -l` shows the right expiry when one user's email contains another's,
   like `user@x` and `auser@x` (#1020)

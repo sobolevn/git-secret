@@ -68,3 +68,24 @@ function gpg_ver_min_21_for {
   run git secret --dry-run
   [ "$status" -eq 0 ]
 }
+
+
+@test "show git's error when git cannot find the repo (#891)" {
+  run env GIT_DIR=/nonexistent-git-dir git secret list
+  [ "$status" -ne 0 ] || false
+  [[ "$output" == *"git cannot locate repo"* ]] || false
+  [[ "$output" == *"not a git repository"* ]]
+}
+
+
+@test "show git's error when the repo has another owner (#874, #891)" {
+  # git 2.35.2 and newer refuse repos owned by someone else.
+  # GIT_TEST_ASSUME_DIFFERENT_OWNER makes git act as if this one is.
+  if GIT_TEST_ASSUME_DIFFERENT_OWNER=1 git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    skip "this git doesn't check the repo's owner"
+  fi
+
+  run env GIT_TEST_ASSUME_DIFFERENT_OWNER=1 git secret list
+  [ "$status" -ne 0 ] || false
+  [[ "$output" == *"safe.directory"* ]]
+}
