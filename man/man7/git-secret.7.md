@@ -98,23 +98,26 @@ One way of doing it is the following:
 
 1. [create a gpg key](#using-gpg) for your CI/CD environment. You can chose any name and email address you want: for instance `MyApp Example <myapp@example.com>`
 if your app is called MyApp and your CI/CD provider is Example. It is easier not to define a passphrase for that key. However, if defining a passphrase is unavoidable, use a unique passphrase for the private key.
+Use this key only for CI/CD, so you can replace it, or remove it with `git secret removeperson`, without affecting anyone else.
 2. run `gpg --armor --export-secret-key myapp@example.com` to get your private key value
 3. Create an env var on your CI/CD server `GPG_PRIVATE_KEY` and assign it the private key value. If a passphrase has been setup for the private key, create another env var on the CI/CD server `GPG_PASSPHRASE` and assign it the passphrase of the private key.
+If your CI/CD lets you, make these variables available only to the jobs that need them, for example jobs on protected branches.
 4. Then write your Continuous Deployment build script. For instance:
 
 ```shell
 # As the first step: install git-secret,
 # see: https://sobolevn.me/git-secret/installation
 
-# Create private key file
-echo "$GPG_PRIVATE_KEY" > ./private_key.gpg
-# Import private key and avoid the "Inappropriate ioctl for device" error
-gpg --batch --yes --pinentry-mode loopback --import private_key.gpg
+# Import the private key straight from the env var, so it is never written to a file.
+# --pinentry-mode loopback avoids the "Inappropriate ioctl for device" error.
+printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --yes --pinentry-mode loopback --import
 # Reveal secrets without user interaction and with passphrase. If no passphrase
 # is created for the key, remove `-p $GPG_PASSPHRASE`
 git secret reveal -p "$GPG_PASSPHRASE"
 # carry on with your build script, secret files are available ...
 ```
+
+Don't run this script with `set -x`, and don't print these variables: the key and passphrase would appear in your build log.
 
 Note: your CI/CD might not allow you to create a multiline value. In that case, you can export it on one line with
 
@@ -122,10 +125,10 @@ Note: your CI/CD might not allow you to create a multiline value. In that case, 
 gpg --armor --export-secret-key myapp@example.com | tr '\n' ','
 ```
 
-You can then create your private key file with:
+and import it with:
 
 ```shell
-echo "$GPG_PRIVATE_KEY" | tr ',' '\n' > ./private_key.gpg
+printf '%s\n' "$GPG_PRIVATE_KEY" | tr ',' '\n' | gpg --batch --yes --pinentry-mode loopback --import
 ```
 
 Also note: the `gpg` version on the CI/CD server **MUST INTEROPERATE** with the one used locally. Otherwise, `gpg` decryption can fail, which leads to `git secret reveal` reporting `cannot find decrypted version of file` error. The best way to ensure this is to use the same version of gnupg on different systems.

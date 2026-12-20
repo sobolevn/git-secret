@@ -37,6 +37,7 @@
 - Improve error messaging when we cannot find git repo (#874)
 - Temporarily disable apk builds on alpine (#881)
 - Have `hide -v` show output from gnupg
+- The CI/CD example in git-secret(7) imports the private key without writing it to a file
 - Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
 - Remove the unused `_set_config` and `__replace_in_file_*` helpers
 - Documentation updates and fixes
