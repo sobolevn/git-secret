@@ -417,8 +417,8 @@ done
 exec "$REAL_GPG" "$@"
 SCRIPT
   chmod +x "$BATS_TEST_TMPDIR/fail-gpg"
-  FAIL_INPUT="$(_prepend_root_path "$FILE_TO_HIDE")" REAL_GPG="$SECRETS_GPG_COMMAND" \
-    PATH="$BATS_TEST_TMPDIR:$PATH" SECRETS_GPG_COMMAND=fail-gpg run git secret hide -F -d
+  run env FAIL_INPUT="$(_prepend_root_path "$FILE_TO_HIDE")" REAL_GPG="$SECRETS_GPG_COMMAND" \
+    PATH="$BATS_TEST_TMPDIR:$PATH" SECRETS_GPG_COMMAND=fail-gpg git secret hide -F -d
   [ "$status" -eq 0 ]
   grep -Fq "problem encrypting file with gpg" <<< "$output"
   [ "$(cat "$FILE_TO_HIDE")" = changed ]
