@@ -8,11 +8,19 @@ LABEL vendor="git-secret team"
 # Gentoo's package definitions, needed to install anything:
 COPY --from=portage /var/db/repos/gentoo /var/db/repos/gentoo
 
-# Use Gentoo's prebuilt packages wherever they exist, instead of compiling.
+# Portage's process sandboxes don't work inside 'docker build':
+ENV FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox"
+
+# git's default 'keyring' option pulls in a desktop (GTK, X11), and the
+# others aren't needed by the tests. git is then compiled from source.
+RUN echo 'dev-vcs/git -keyring -perl -rust -webdav' \
+    > /etc/portage/package.use/git-secret
+
+# Use Gentoo's prebuilt packages wherever they match, instead of compiling.
 # 'getuto' sets up the keys that verify those packages' signatures.
 # The '--pretend' run prints which packages are prebuilt ('binary').
 RUN getuto \
-  && emerge --pretend --getbinpkg --binpkg-respect-use=n --noreplace \
+  && emerge --pretend --getbinpkg --noreplace \
     # Direct dependencies:
     app-crypt/gnupg \
     dev-vcs/git \
@@ -22,7 +30,7 @@ RUN getuto \
     sys-apps/diffutils \
     sys-apps/file \
     sys-process/procps \
-  && emerge --getbinpkg --binpkg-respect-use=n --noreplace --quiet-build \
+  && emerge --getbinpkg --noreplace --quiet-build \
     app-crypt/gnupg \
     dev-vcs/git \
     sys-apps/gawk \
