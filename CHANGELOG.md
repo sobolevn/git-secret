@@ -42,7 +42,6 @@
 - Remove the unused `_set_config` and `__replace_in_file_*` helpers
 - Run tests on Arch Linux again (#916)
 - Run tests on Gentoo (#970)
-- Disable apk builds on alpine (#881)
 - Install docs list all dependencies, including `bash` and `gawk`, and `make` for manual installs (#949)
 - Arch instructions now say to install from source
 - Documentation updates and fixes
