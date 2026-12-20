@@ -17,7 +17,7 @@ function remove {
   done
 
   shift $((OPTIND-1))
-  [ "$1" = '--' ] && shift
+  [[ "$1" = '--' ]] && shift
 
   # Validate if user exists:
   _user_required
@@ -39,11 +39,7 @@ function remove {
     fi
 
     # Deleting it from path mappings:
-    # Remove record from fsdb with matching key
-    local key
-    key="$normalized_path"
-    fsdb="$path_mappings"
-    _fsdb_rm_record "$key" "$fsdb"
+    _fsdb_rm_record "$normalized_path" "$path_mappings"
 
     rm -f "${path_mappings}.bak"  # not all systems create '.bak'
 

@@ -26,9 +26,12 @@ fi
 
 # Commands:
 : "${SECRETS_GPG_COMMAND:="gpg"}"
-: "${SECRETS_CHECKSUM_COMMAND:="_os_based __sha256"}"
-: "${SECRETS_OCTAL_PERMS_COMMAND:="_os_based __get_octal_perms"}"
-: "${SECRETS_EPOCH_TO_DATE:="_os_based __epoch_to_date"}"
+# These variables are used in other scripts concatenated into
+# git-secret at build time. ShellCheck cannot see those references.
+# shellcheck disable=SC2034
+: "${SECRETS_CHECKSUM_COMMAND:="_os_based __sha256"}" \
+  "${SECRETS_OCTAL_PERMS_COMMAND:="_os_based __get_octal_perms"}" \
+  "${SECRETS_EPOCH_TO_DATE:="_os_based __epoch_to_date"}"
 
 # Temp Dir:
 : "${TMPDIR:=/tmp}"
@@ -392,7 +395,7 @@ function _prepend_relative_root_path {
 
   local subdir
   subdir=$(git rev-parse --show-prefix)   # get the subdir of repo, like "subdir/"
-  if [ -n "$subdir" ]; then
+  if [[ -n "$subdir" ]]; then
     full_path="$(dirname "$full_path")/${subdir}/$(basename "$full_path")"
   fi
 
@@ -542,7 +545,7 @@ function _exe_is_busybox {
   local is_busybox=0
   local stat_path
   stat_path=$(command -v "$exe")
-  if [ -L "$stat_path" ]; then
+  if [[ -L "$stat_path" ]]; then
     is_busybox=1
   fi
   echo "$is_busybox"
@@ -817,7 +820,7 @@ function _decrypt {
   local encrypted_filename
   encrypted_filename=$(_get_encrypted_filename "$filename")
 
-  if [ ! -f "$encrypted_filename" ]; then
+  if [[ ! -f "$encrypted_filename" ]]; then
     _warn_or_abort "cannot find file to decrypt: $encrypted_filename" "1" "$error_ok"
   else
     # we no longer use --no-permission-warning on decryption, for #811 

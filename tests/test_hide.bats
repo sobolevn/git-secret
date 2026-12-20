@@ -40,9 +40,9 @@ function teardown {
   [ -f "$new_file" ]
 
   # File must be a binary:
-  local mime
-  mime="$(file --mime-type --mime-encoding "$new_file" | grep 'charset=binary')"
-  [ -n "$mime" ]
+  run file --mime-type --mime-encoding "$new_file"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"charset=binary"* ]]
 }
 
 
@@ -59,9 +59,9 @@ function teardown {
   [ -f "$new_file" ]
 
   # File must be a text:
-  local mime
-  mime="$(file --mime-type --mime-encoding "$new_file" | grep 'charset=us-ascii')"
-  [ -n "$mime" ]
+  run file --mime-type --mime-encoding "$new_file"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"charset=us-ascii"* ]]
 }
 
 
