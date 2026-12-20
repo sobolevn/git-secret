@@ -330,6 +330,31 @@ function _get_git_root_path {
 
 # Relative paths:
 
+function _is_regular_file_in_repo {
+  # Returns 0 if the path is a regular file (not a symlink) whose directory,
+  # with symlinks resolved, is inside the repo.
+  [[ -f "$1" ]] && _is_path_in_repo "$1"
+}
+
+
+function _is_path_in_repo {
+  # Returns 0 if the path is not a symlink and its directory, with symlinks
+  # resolved, is inside the repo. The path itself doesn't have to exist.
+  local path="$1" # required
+
+  if [[ -L "$path" ]]; then
+    return 1
+  fi
+
+  local dir
+  local root
+  dir=$(cd -P -- "$(dirname -- "$path")" && pwd -P) || return 1
+  root=$(cd -P -- "$(_get_git_root_path)" && pwd -P) || return 1
+
+  [[ "$dir/" == "$root/"* ]]
+}
+
+
 function _prepend_root_path {
   # This function adds root path to any other path.
 

@@ -322,3 +322,17 @@ function teardown {
   # Cleaning up:
   rm "$filename" ".gitignore"
 }
+
+
+@test "run 'add' with a symlink" {
+  local outside
+  outside=$(mktemp -d /tmp/git-secret-outside.XXXXXX)
+  echo "outside content" > "$outside/file"
+  ln -s "$outside/file" "$TEST_DEFAULT_FILENAME"
+
+  run git secret add "$TEST_DEFAULT_FILENAME"
+  rm -f "$TEST_DEFAULT_FILENAME"
+  rm -rf "$outside"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+}

@@ -9,6 +9,9 @@
 
 ### Bugfixes
 
+- Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)
+- `add` and `hide` only accept regular files inside the repo, not symlinks
+- `reveal` only writes regular files inside the repo, not symlinks
 - `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)
 - When gpg exits successfully but doesn't create the revealed file, `reveal` says what to check (#871)
 - When git can't find the repo, show git's error, which may say why (#891)
@@ -42,6 +45,7 @@
 - Remove the unused `_set_config` and `__replace_in_file_*` helpers
 - Documentation updates and fixes
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
+- Docs say that after `removeperson`, the secrets themselves should be changed too
 
 
 ## 0.5.0

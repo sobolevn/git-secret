@@ -160,6 +160,73 @@ function teardown {
 }
 
 
+@test "run 'hide' with a symlink in place of the file" {
+  local outside
+  outside=$(mktemp -d /tmp/git-secret-outside.XXXXXX)
+  echo "outside content" > "$outside/file"
+  rm -f "$FILE_TO_HIDE"
+  ln -s "$outside/file" "$FILE_TO_HIDE"
+
+  run git secret hide
+  rm -rf "$outside"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+  [ ! -f "$(_get_encrypted_filename "$FILE_TO_HIDE")" ]
+}
+
+
+@test "run 'hide' with a file in a symlinked directory" {
+  mkdir subdir
+  set_state_secret_add "subdir/file" "subdir content"
+
+  local outside
+  outside=$(mktemp -d /tmp/git-secret-outside.XXXXXX)
+  echo "outside content" > "$outside/file"
+  rm -rf subdir
+  ln -s "$outside" subdir
+
+  run git secret hide
+  rm -f subdir
+  rm -rf "$outside"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+}
+
+
+@test "run 'hide' with '-F' and a symlink in place of a file" {
+  set_state_secret_add "$TEST_SECOND_FILENAME" "second content"
+  local outside
+  outside=$(mktemp -d /tmp/git-secret-outside.XXXXXX)
+  echo "outside content" > "$outside/file"
+  rm -f "$FILE_TO_HIDE"
+  ln -s "$outside/file" "$FILE_TO_HIDE"
+
+  run git secret hide -F
+  rm -rf "$outside"
+  rm -f "$TEST_SECOND_FILENAME"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+  [[ "$output" == *"1 of 2 files are hidden"* ]] || false
+  [ ! -f "$(_get_encrypted_filename "$FILE_TO_HIDE")" ]
+}
+
+
+@test "run 'hide' with a symlink in place of the encrypted file" {
+  local outside
+  outside=$(mktemp -d /tmp/git-secret-outside.XXXXXX)
+  echo "outside content" > "$outside/file"
+  ln -s "$outside/file" "$(_get_encrypted_filename "$FILE_TO_HIDE")"
+
+  run git secret hide
+  local outside_content
+  outside_content=$(cat "$outside/file")
+  rm -f "$(_get_encrypted_filename "$FILE_TO_HIDE")"
+  rm -rf "$outside"
+  [ "$status" -ne 0 ]
+  [ "$outside_content" == "outside content" ]
+}
+
+
 @test "run 'hide' with multiple files" {
   # Preparations:
   local second_file="$TEST_SECOND_FILENAME"
