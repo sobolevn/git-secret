@@ -9,7 +9,8 @@
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
 - Documentation updates: links point to the new site, sobolevn.me/git-secret;
   updated contributor build, test and release steps; typo fixes
-- Document how to limit the permissions of revealed files, with `reveal -P` or a stricter umask
+- The docs explain how to stop other users from reading revealed files, using `reveal -P` or a stricter umask
+- The docs explain that after `removeperson`, you should also change the secrets themselves
 
 ### Bugfixes
 
@@ -47,7 +48,6 @@
 - Run tests on Gentoo (#970)
 - Install docs list all dependencies, including `bash` and `gawk`, and `make` for manual installs (#949)
 - Arch instructions now say to install from source
-- Docs say that after `removeperson`, the secrets themselves should be changed too
 
 
 ## 0.5.0
