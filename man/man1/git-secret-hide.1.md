@@ -43,7 +43,7 @@ not be been modified since the last time they were encrypted.
 ## OPTIONS
 
     -v  - verbose, shows extra information.
-    -c  - re-encrypts even unchanged files and replaces each encrypted file only on success.
+    -c  - re-encrypts all files, even with -m.
     -F  - forces hide to continue if a file to encrypt is missing.
     -P  - preserve permissions of unencrypted file in encrypted file.
     -d  - deletes unencrypted files after encryption.
