@@ -33,6 +33,28 @@ function _fsdb_update_hash {
 }
 
 
+# Stage on the destination filesystem so mv replaces the ciphertext atomically.
+# The subshell keeps this cleanup separate from the mapping file's EXIT trap.
+_encrypt_and_replace() (
+  local input="$1" output="$2" preserve_mode="$3"
+  shift 3
+  local perms
+  # Bash 3.2 can unset function locals before the EXIT trap on failure.
+  stage=$(mktemp -d "${output%/*}/.git-secret-hide.XXXXXX") || exit 1
+  trap 'rm -f "${stage:?}/ciphertext"; rmdir "$stage"' EXIT
+
+  $SECRETS_GPG_COMMAND "$@" -o "$stage/ciphertext" "$input" || exit $?
+  [[ -f "$stage/ciphertext" && -s "$stage/ciphertext" ]] || exit 1
+  if [[ "$preserve_mode" == 1 ]]; then
+    perms=$($SECRETS_OCTAL_PERMS_COMMAND "$input") || exit 1
+    chmod "$perms" "$stage/ciphertext" || exit 1
+  fi
+  # mv would otherwise put the file inside a directory and report success.
+  [[ ! -d "$output" ]] || exit 1
+  mv -f "$stage/ciphertext" "$output"
+)
+
+
 function hide {
   local clean=0
   local preserve=0
@@ -71,13 +93,6 @@ function hide {
 
   # We need user to continue:
   _user_required
-
-  # If -c option was provided, clean the hidden files
-  # before creating new ones.
-  # BUG: if passed files, we should only delete them, but we always delete all secret files; see issue #834
-  if [[ $clean -eq 1 ]]; then
-    _find_and_remove_secrets_formatted
-  fi
 
   # Encrypting files:
 
@@ -123,7 +138,7 @@ function hide {
       file_hash=$(_get_file_hash "$input_path")
 
       # encrypt file only if required
-      if [[ "$update_only_modified" -eq 0 ]] ||
+      if [[ "$clean" -eq 1 || "$update_only_modified" -eq 0 ]] ||
          [[ ! -f "$output_path" || ! -s "$output_path" ]] ||
          [[ "$fsdb_file_hash" != "$file_hash" ]]; then
 
@@ -145,35 +160,22 @@ function hide {
 
         # we depend on $recipients being split on whitespace
         # shellcheck disable=SC2206
-        args+=( $recipients -o "$output_path" "$input_path" )
+        args+=( $recipients )
 
-        set +e  # disable 'set -e' so we can capture exit_code
-
-     	  # For info about `3>&-` see:
-        # https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs
-        local gpg_output
-        gpg_output=$($SECRETS_GPG_COMMAND "${args[@]}" 3>&-)  # we leave stderr alone
-        local exit_code=$?
-
-        set -e  # re-enable set -e
-
-        if [[ -n "$gpg_output" ]] &&
-           { [[ "$exit_code" -ne 0 ]] || [[ ! -f "$output_path" ]] || [[ -n "$_SECRETS_VERBOSE" ]]; }; then
+        # Close fd 3 so a GPG agent cannot keep the Bats output pipe open.
+        local gpg_output exit_code=0
+        gpg_output=$(_encrypt_and_replace "$input_path" "$output_path" "$preserve" "${args[@]}" 3>&-) || exit_code=$?
+        if [[ -n "$gpg_output" && ( "$exit_code" -ne 0 || -n "$_SECRETS_VERBOSE" ) ]]; then
           echo "$gpg_output"
         fi
-
-        # A failed command may leave an older encrypted file in place.
-        if [[ "$exit_code" -ne 0 || ! -f "$output_path" || ! -s "$output_path" ]]; then
-          # if gpg can't encrypt a file we asked it to, that's an error unless in force_continue mode.
+        if [[ "$exit_code" -ne 0 ]]; then
           _warn_or_abort "problem encrypting file with gpg: exit code $exit_code: $filename" "$exit_code" "$force_continue"
           continue
         fi
 
         counter=$((counter+1))
-        if [[ "$preserve" == 1 ]]; then
-          local perms
-          perms=$($SECRETS_OCTAL_PERMS_COMMAND "$input_path")
-          chmod "$perms" "$output_path"
+        if [[ "$clean" -eq 1 ]]; then
+          _verbose_message "replaced: $encrypted_filename"
         fi
 
         # Update file hash for future use of -m
