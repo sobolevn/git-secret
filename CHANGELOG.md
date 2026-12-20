@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- Report gpg errors when listing public keys, instead of exiting silently
 - `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
   no longer ignores files with the same name in subdirectories
 

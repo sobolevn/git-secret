@@ -562,17 +562,18 @@ function _user_required {
   # for info about 3>&-
   # see https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs 
   local keys_exist
-  keys_exist=$($SECRETS_GPG_COMMAND --homedir "$secrets_dir_keys" --no-permission-warning -n --list-keys 3>&-)
-  local exit_code=$?
-  if [[ -z "$keys_exist" ]]; then
-    _abort "$error_message"
-  fi
+  local exit_code=0
+  # `|| exit_code=$?` keeps `set -e` from exiting before we can report the error
+  keys_exist=$($SECRETS_GPG_COMMAND --homedir "$secrets_dir_keys" --no-permission-warning -n --list-keys 3>&-) || exit_code=$?
   if [[ "$exit_code" -ne 0 ]]; then
     # this might catch corner case where gpg --list-keys shows
     # 'gpg: skipped packet of type 12 in keybox' warnings but succeeds?
     # See #136
     echo "$keys_exist"	# show whatever _did_ come out of gpg
     _abort "problem listing public keys with gpg: exit code $exit_code"
+  fi
+  if [[ -z "$keys_exist" ]]; then
+    _abort "$error_message"
   fi
 }
 
