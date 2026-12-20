@@ -133,9 +133,11 @@ function hide {
     output_path=$(_prepend_root_path "$encrypted_filename")
 
     # Checking that file is valid:
-    if [[ ! -f "$input_path" ]]; then
+    if [[ ! -e "$input_path" ]] && [[ ! -L "$input_path" ]]; then
       # this catches the case where some decrypted files don't exist
       _warn_or_abort "file not found: $input_path" "1" "$force_continue"
+    elif ! _is_regular_file_in_repo "$input_path" || [[ -L "$output_path" ]]; then
+      _warn_or_abort "not a regular file inside the repo: $filename" "1" "$force_continue"
     else
       file_hash=$(_get_file_hash "$input_path")
 
