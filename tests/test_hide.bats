@@ -398,3 +398,34 @@ function teardown {
   [ "$status" -eq 0 ]
   [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
 }
+
+
+@test "hide safety: hide -F -d keeps plaintext and retries after encryption fails" {
+  set_state_secret_hide
+  echo changed > "$FILE_TO_HIDE"
+
+  set_state_secret_add "$TEST_SECOND_FILENAME" "other content"
+
+  # Leave stale ciphertext in place when encryption fails.
+  cat > "$BATS_TEST_TMPDIR/fail-gpg" <<'SCRIPT'
+#!/usr/bin/env bash
+for arg in "$@"; do
+  if [[ "$arg" == --encrypt && "${!#}" == "$FAIL_INPUT" ]]; then
+    exit 2
+  fi
+done
+exec "$REAL_GPG" "$@"
+SCRIPT
+  chmod +x "$BATS_TEST_TMPDIR/fail-gpg"
+  FAIL_INPUT="$(_prepend_root_path "$FILE_TO_HIDE")" REAL_GPG="$SECRETS_GPG_COMMAND" \
+    PATH="$BATS_TEST_TMPDIR:$PATH" SECRETS_GPG_COMMAND=fail-gpg run git secret hide -F -d
+  [ "$status" -eq 0 ]
+  grep -Fq "problem encrypting file with gpg" <<< "$output"
+  [ "$(cat "$FILE_TO_HIDE")" = changed ]
+  [ ! -e "$TEST_SECOND_FILENAME" ]
+  [ -s "$(_get_encrypted_filename "$TEST_SECOND_FILENAME")" ]
+
+  run git secret hide -F -m
+  [ "$status" -eq 0 ]
+  grep -Fq "1 of 2 files are hidden." <<< "$output"
+}

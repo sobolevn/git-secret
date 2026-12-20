@@ -12,6 +12,7 @@
 
 ### Bugfixes
 
+- Prevent data loss with `hide -c -m -d` and keep plaintext when encryption fails with `hide -F -d`.
 - Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)
 - Abort if a private key was imported into the `git-secret` keyring with gpg 2.1 or newer
   (`private-keys-v1.d/`), as already done for gpg 1.x's `secring.gpg`

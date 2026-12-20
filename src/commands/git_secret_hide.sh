@@ -16,26 +16,6 @@ BEGIN { FS=":"; OFS=":"; }
 '
 
 
-function _optional_delete {
-  local delete="$1"
-
-  if [[ $delete -eq 1 ]]; then
-    local path_mappings
-    path_mappings=$(_get_secrets_dir_paths_mapping)
-
-    _verbose_message 'removing unencrypted files'
-
-    while read -r line; do  # each line is a record like: filename: or filename:hash
-      local filename
-      filename=$(_get_record_filename "$line")
-      if [[ -e "$filename" ]]; then 
-        rm -- "$filename"
-        _verbose_message "deleted: $filename"
-      fi
-    done < "$path_mappings"
-  fi
-}
-
 function _get_file_hash {
   local input_path="$1" # Required
 
@@ -119,6 +99,7 @@ function hide {
   secrets_dir_keys=$(_get_secrets_dir_keys)
 
   local counter=0
+  local to_delete=()
   for record in "${to_hide[@]}"; do
     local filename
     local fsdb_file_hash
@@ -143,6 +124,7 @@ function hide {
 
       # encrypt file only if required
       if [[ "$update_only_modified" -eq 0 ]] ||
+         [[ ! -f "$output_path" || ! -s "$output_path" ]] ||
          [[ "$fsdb_file_hash" != "$file_hash" ]]; then
 
         # we no longer use --no-permission-warning here, for #811
@@ -180,27 +162,37 @@ function hide {
           echo "$gpg_output"
         fi
 
-        if [[ ! -f "$output_path" ]]; then
+        # A failed command may leave an older encrypted file in place.
+        if [[ "$exit_code" -ne 0 || ! -f "$output_path" || ! -s "$output_path" ]]; then
           # if gpg can't encrypt a file we asked it to, that's an error unless in force_continue mode.
           _warn_or_abort "problem encrypting file with gpg: exit code $exit_code: $filename" "$exit_code" "$force_continue"
-        else
-          counter=$((counter+1))
-          if [[ "$preserve" == 1 ]]; then
-            local perms
-            perms=$($SECRETS_OCTAL_PERMS_COMMAND "$input_path")
-            chmod "$perms" "$output_path"
-          fi
+          continue
+        fi
+
+        counter=$((counter+1))
+        if [[ "$preserve" == 1 ]]; then
+          local perms
+          perms=$($SECRETS_OCTAL_PERMS_COMMAND "$input_path")
+          chmod "$perms" "$output_path"
         fi
 
         # Update file hash for future use of -m
         _fsdb_update_hash "$filename" "$file_hash"
       fi
+
+      # Defer deletion until the whole run finishes. Never include files
+      # skipped by -F after a validation or encryption error.
+      to_delete+=("$input_path")
     fi
   done
 
-  # If -d option was provided, it would delete the source files
-  # after we have already hidden them.
-  _optional_delete "$delete"
+  if [[ "$delete" -eq 1 ]]; then
+    _verbose_message 'removing unencrypted files'
+    for input_path in "${to_delete[@]}"; do
+      rm -- "$input_path"
+      _verbose_message "deleted: $input_path"
+    done
+  fi
 
   _message "done. $counter of $num_mappings files are hidden."
 }

@@ -410,3 +410,14 @@ function teardown {
   # clean up
   rm -rf subdir
 }
+
+
+@test "hide safety: hide -c -m -d leaves unchanged content recoverable" {
+  run git secret hide -c -m -d
+  [ "$status" -eq 0 ]
+  [ ! -e "$FILE_TO_HIDE" ]
+
+  run git secret reveal -d "$TEST_GPG_HOMEDIR" -p "$(test_user_password "$TEST_DEFAULT_USER")"
+  [ "$status" -eq 0 ]
+  [ "$(cat "$FILE_TO_HIDE")" = "$FILE_CONTENTS" ]
+}
