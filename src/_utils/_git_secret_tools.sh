@@ -11,6 +11,14 @@ _SECRETS_DIR_PATHS="${_SECRETS_DIR}/paths"
 # Files:
 _SECRETS_DIR_KEYS_TRUSTDB="${_SECRETS_DIR_KEYS}/trustdb.gpg"
 
+# Local GnuPG files in "$_SECRETS_DIR_KEYS" that 'init' adds to .gitignore.
+# gpg writes them while it uses the keyring; they should not be committed:
+#   random_seed     - gpg's local random state (#93)
+#   pubring.*~      - backups gpg makes when it changes the keyring (#566)
+#   crls.d/         - dirmngr's cache of certificate revocation lists (#705)
+# shellcheck disable=SC2034  # used in git_secret_init.sh
+_SECRETS_DIR_KEYS_IGNORED=(random_seed pubring.gpg~ pubring.kbx~ crls.d/)
+
 _SECRETS_DIR_PATHS_MAPPING="${_SECRETS_DIR_PATHS}/mapping.cfg"
 
 

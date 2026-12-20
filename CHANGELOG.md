@@ -2,6 +2,11 @@
 
 ## {{Next Version}}
 
+### Features
+
+- `init` also adds gpg's keyring backups (`pubring.gpg~`, `pubring.kbx~`) and CRL cache (`crls.d/`)
+  in `.gitsecret/keys` to `.gitignore`, and the docs explain these files (#566, #705)
+
 ### Bugfixes
 
 - `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)

@@ -14,13 +14,12 @@ Generally this gpg configuration and keys will be stored somewhere in your home 
 
 1. Begin with an existing or new git repository. 
 
-2. Initialize the `git-secret` repository by running `git secret init`. The `.gitsecret/` folder will be created,
-with subdirectories `keys/` and `paths/`, 
-`.gitsecret/keys/random_seed` will be added to `.gitignore`,
-and `.gitignore` will be configured to _not_ ignore `.secret` files.
+2. Initialize the repository with `git secret init`. This creates `.gitsecret/keys/` and `.gitsecret/paths/`,
+and adds lines to `.gitignore` so that gpg's local files in `.gitsecret/keys/`
+(`random_seed`, `pubring.gpg~`, `pubring.kbx~` and `crls.d/`) are ignored, and encrypted `.secret` files are not.
+See "The `.gitsecret` folder" below for what those files are.
 
-**Note** all the contents of the `.gitsecret/` folder should be checked in, **/except/** the `random_seed` file.
-This also means that of all the files in `.gitsecret/`, only the `random_seed` file should be mentioned in your `.gitignore` file.
+**Note** everything else in `.gitsecret/` should be checked in, along with `.gitignore` and the encrypted files.
 
 3. Add the first user to the `git-secret` repo keyring by running `git secret tell your@email.id`.
 
@@ -201,7 +200,23 @@ This is the keyring used to encrypt files with `git-secret-hide`.
 instead use the user's _private keys_ (which probably reside somewhere like ~/.gnupg/).
 Note that user's private keys, needed for decryption, are _not_ in the `.gitsecret/keys` directory.
 
-Generally speaking, all the files in this directory *except* `random_seed` should be checked into your repo.
-By default, `git secret init` will add the file `.gitsecret/keys/random_seed` to your `.gitignore` file.
+The keyring is `pubring.kbx` (GnuPG 2.1 and later) or `pubring.gpg` (older GnuPG), and it should be checked in.
+Generally speaking, the other files gpg keeps here should be checked in too, *except* these,
+which gpg creates as it works and which `git secret init` adds to `.gitignore`:
+
+* `random_seed` - gpg's local random state.
+* `pubring.gpg~` and `pubring.kbx~` - backups gpg makes when it changes the keyring, for example during `tell` or `removeperson`.
+* `crls.d/` - a cache of certificate revocation lists, made by gpg's `dirmngr` helper.
+
+Repositories set up with an older `git-secret` may ignore only `random_seed`.
+To catch up, add these lines to `.gitignore`:
+
+      .gitsecret/keys/random_seed
+      .gitsecret/keys/pubring.gpg~
+      .gitsecret/keys/pubring.kbx~
+      .gitsecret/keys/crls.d/
+
+If any of them were already committed, run `git rm -r --cached -- <path>` to stop tracking them while keeping your local copy,
+then commit the change.
 
 Again, you can change the name of this directory using the SECRETS_DIR environment variable.
