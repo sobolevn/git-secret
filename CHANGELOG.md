@@ -2,6 +2,10 @@
 
 ## {{Next Version}}
 
+### Bugfixes
+
+- Report gpg errors when listing public keys, instead of exiting silently
+
 ### Misc
 
 - NOTE: Arch instructions now say to install from source. Arch tests removed temporarily (#916)
