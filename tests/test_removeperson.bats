@@ -92,6 +92,18 @@ function teardown {
 }
 
 
+@test "run 'removeperson' when gpg fails to delete the key" {
+  local fake_gpg
+  fake_gpg=$(make_gpg_failing_on '--delete-key')
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret removeperson "$TEST_DEFAULT_USER"
+  rm -rf "$(dirname "$fake_gpg")"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"problem deleting key for '$TEST_DEFAULT_USER' with gpg: exit code 2"* ]] || false
+}
+
+
 @test "run 'removeperson' with bad arg" {
   local email="$TEST_DEFAULT_USER"
   run git secret removeperson -Z "$email"

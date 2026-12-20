@@ -334,6 +334,30 @@ function teardown {
 }
 
 
+@test "run 'tell' when gpg fails to import the key" {
+  local fake_gpg
+  fake_gpg=$(make_gpg_failing_on '--import')
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+  rm -rf "$(dirname "$fake_gpg")"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"problem importing public key for '$TEST_DEFAULT_USER' with gpg: exit code 2"* ]] || false
+}
+
+
+@test "run 'tell' when gpg fails to export the key" {
+  local fake_gpg
+  fake_gpg=$(make_gpg_failing_on '--export')
+
+  SECRETS_GPG_COMMAND="$fake_gpg" run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+  rm -rf "$(dirname "$fake_gpg")"
+
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"problem exporting public key for '$TEST_DEFAULT_USER' with gpg: exit code 2"* ]] || false
+}
+
+
 @test "run 'tell' with invalid fingerprint" {
   # A hex string that doesn't match any key
   run git secret tell -d "$TEST_GPG_HOMEDIR" "DEADBEEFDEADBEEFDEADBEEFDEADBEEFDEADBEEF"
