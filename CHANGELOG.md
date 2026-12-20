@@ -11,6 +11,8 @@
 
 - Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)
 - `add` and `hide` only accept regular files inside the repo, not symlinks
+- Abort if a private key was imported into the `git-secret` keyring with gpg 2.1 or newer
+  (`private-keys-v1.d/`), as already done for gpg 1.x's `secring.gpg`
 - `reveal` only writes regular files inside the repo, not symlinks
 - `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)
 - When gpg exits successfully but doesn't create the revealed file, `reveal` says what to check (#871)

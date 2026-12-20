@@ -124,6 +124,28 @@ function teardown {
 }
 
 
+@test "run 'tell' with a private key imported into the git-secret keyring" {
+  local secrets_dir_keys
+  secrets_dir_keys=$(_get_secrets_dir_keys)
+
+  # gpg 2.1+ stores private keys in private-keys-v1.d/, gpg 1.x in secring.gpg:
+  "$SECRETS_GPG_COMMAND" --homedir "$secrets_dir_keys" --no-permission-warning --batch \
+    --import "$FIXTURES_DIR/gpg/$TEST_DEFAULT_USER/private.key" >> "$TEST_OUTPUT_FILE" 2>&1
+
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"imported a secret key"* ]] || false
+}
+
+
+@test "run 'tell' with an empty private-keys-v1.d in the git-secret keyring" {
+  mkdir -p "$(_get_secrets_dir_keys)/private-keys-v1.d"
+
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_DEFAULT_USER"
+  [ "$status" -eq 0 ]
+}
+
+
 @test "run 'tell' without '.gitsecret'" {
   local secrets_dir
   secrets_dir=$(_get_secrets_dir)
