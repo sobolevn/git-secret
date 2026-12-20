@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'git-secret-whoknows'
-date: 2026-12-20 04:29:25 +0000
+date: 2026-12-20 14:08:17 +0000
 permalink: git-secret-whoknows
 categories: command
 ---
@@ -15,6 +15,10 @@ git-secret-whoknows - print email for each key in the keyring.
 
 ## DESCRIPTION
 `git-secret-whoknows` - print email addresses allowed to access the secrets in this repo.
+
+To see the fingerprint of each key as well, for use with `tell` or `removeperson`, run this from the top of the repo:
+
+    gpg --homedir .gitsecret/keys --fingerprint
 
 
 ## OPTIONS

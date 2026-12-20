@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'git-secret'
-date: 2026-12-20 04:29:25 +0000
+date: 2026-12-20 14:08:17 +0000
 permalink: git-secret
 categories: usage
 ---
@@ -30,6 +30,7 @@ and `.gitignore` will be configured to _not_ ignore `.secret` files.
 This also means that of all the files in `.gitsecret/`, only the `random_seed` file should be mentioned in your `.gitignore` file.
 
 3. Add the first user to the `git-secret` repo keyring by running `git secret tell your@email.id`.
+You can also give a key's fingerprint instead of an email, to pick a particular key.
 
 4. Now it's time to add files you wish to encrypt inside the `git-secret` repository.
 This can be done by running `git secret add <filenames...>` command, which will also (as of 0.2.6) 
@@ -55,7 +56,9 @@ They can export their public key for you using a command like:
 2. Import this key into your `gpg` keyring (in `~/.gnupg` or similar) by running `gpg --import public_key.txt`
 
 3. Now add this person to your secrets repo by running `git secret tell their@email.id`
-(this will be the email address associated with their public key)
+(this will be the email address associated with their public key).
+If you have more than one key for that email, `tell` lists their fingerprints:
+pick the right one and run `git secret tell` with that fingerprint instead.
 
 4. Now remove the other user's public key from your personal keyring with `gpg --delete-keys their@email.id`
 
