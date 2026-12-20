@@ -145,12 +145,12 @@ function hide {
         # we no longer use --no-permission-warning here, for #811
         local args=( --homedir "$secrets_dir_keys" --use-agent --yes '--trust-model=always' --encrypt )
 
-        # SECRETS_GPG_ARMOR is expected to be empty or '1'.
-        # Empty means 'off', any other value means 'on'.
+        # SECRETS_GPG_ARMOR is expected to be empty, '0' or '1'.
+        # Empty or '0' means 'off', any other value means 'on'.
+        # Compared as a string, so the value is never evaluated as arithmetic.
         # See: https://github.com/sobolevn/git-secret/pull/661
         # shellcheck disable=SC2153
-        if [[ -n "$SECRETS_GPG_ARMOR" ]] &&
-           [[ "$SECRETS_GPG_ARMOR" -ne 0 ]]; then
+        if [[ -n "$SECRETS_GPG_ARMOR" && "$SECRETS_GPG_ARMOR" != 0 ]]; then
           args+=( '--armor' )
         fi
 

@@ -22,8 +22,10 @@ _SECRETS_DIR_KEYS_IGNORED=(random_seed pubring.gpg~ pubring.kbx~ crls.d/)
 _SECRETS_DIR_PATHS_MAPPING="${_SECRETS_DIR_PATHS}/mapping.cfg"
 
 
+# Compared as a string: a numeric test like -ne would evaluate the value as
+# arithmetic, which can run commands in it.
 # shellcheck disable=SC2153
-if [[ -n "$SECRETS_VERBOSE" ]] && [[ "$SECRETS_VERBOSE" -ne 0 ]]; then
+if [[ -n "$SECRETS_VERBOSE" && "$SECRETS_VERBOSE" != 0 ]]; then
   # shellcheck disable=SC2034
   _SECRETS_VERBOSE='1'
   # _SECRETS_VERBOSE is empty or '1'. 

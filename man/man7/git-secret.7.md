@@ -152,15 +152,16 @@ To do so, just set the required variable to the value you need.
 This can be done in your shell environment file or with each `git-secret` command.
 See below, or the man page of `git-secret` for an explanation of the environment variables `git-secret` uses.
 
-The settings available to be changed are:
+For `SECRETS_VERBOSE` and `SECRETS_GPG_ARMOR`, unset, empty, and `0` mean off.
+Every other nonempty string turns the setting on, including `false` and `00`.
 
-* `$SECRETS_VERBOSE` - sets the verbose flag to on for all `git-secret` commands; is identical to using `-v` on each command that supports it.
+* `$SECRETS_VERBOSE` - set to `1` to enable verbose output, equivalent to passing `-v` to commands that support it.
 
 * `$SECRETS_GPG_COMMAND` - sets the `gpg` alternatives, defaults to `gpg`.
 It can be changed to `gpg`, `gpg2`, `pgp`, `/usr/local/gpg` or any other value.
 After doing so rerun the tests to be sure that it won't break anything. Tested with `gpg` and `gpg2`.
 
-* `$SECRETS_GPG_ARMOR` - sets the `gpg` [`--armor` mode](https://www.gnupg.org/gph/en/manual/r1290.html). Can be set to `1` to store secrets file as text. By default is `0` and store files as binaries.
+* `$SECRETS_GPG_ARMOR` - set to `1` to make `git secret hide` write ASCII-armored ciphertext using [`gpg --armor`](https://www.gnupg.org/gph/en/manual/r1290.html). The default is binary ciphertext.
 
 * `$SECRETS_EXTENSION` - sets the secret files extension, defaults to `.secret`. It can be changed to any valid file extension.
 

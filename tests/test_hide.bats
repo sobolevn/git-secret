@@ -46,6 +46,48 @@ function teardown {
 }
 
 
+# A value like x[$(cmd)] runs cmd if bash evaluates it as arithmetic,
+# as in [[ "$SECRETS_VERBOSE" -ne 0 ]].
+function arithmetic_payload {
+  local quoted
+  printf -v quoted '%q' "$1"
+  # Keep the command substitution literal when constructing the test value.
+  # shellcheck disable=SC2016
+  printf 'x[$(touch %s)]' "$quoted"
+}
+
+
+@test "run 'hide' with SECRETS_VERBOSE that bash would run as arithmetic" {
+  local marker="$BATS_TMPDIR/verbose ran"
+  rm -f "$marker"
+
+  SECRETS_VERBOSE="$(arithmetic_payload "$marker")" run git secret hide
+
+  [ "$status" -eq 0 ]
+  [ ! -e "$marker" ]
+  [[ "$output" != *"syntax error"* ]]
+}
+
+
+@test "run 'hide' with SECRETS_GPG_ARMOR that bash would run as arithmetic" {
+  local marker="$BATS_TMPDIR/armor ran"
+  rm -f "$marker"
+
+  SECRETS_GPG_ARMOR="$(arithmetic_payload "$marker")" run git secret hide
+
+  [ "$status" -eq 0 ]
+  [ ! -e "$marker" ]
+}
+
+
+@test "run 'hide' with SECRETS_VERBOSE that isn't a number" {
+  SECRETS_VERBOSE='a b' run git secret hide
+
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"syntax error"* ]]
+}
+
+
 @test "run 'hide' with SECRETS_GPG_ARMOR=1" {
   SECRETS_GPG_ARMOR=1 run git secret hide
 
