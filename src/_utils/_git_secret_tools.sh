@@ -74,16 +74,9 @@ AWK_GPG_VER_CHECK='
   version=$3
   n=split(version,array,".")
   if( n >= 2) {
-    if(array[1] >= 2)
+    if(array[1] > 2 || (array[1] == 2 && array[2] >= 1))
     {
-      if(array[2] >= 1)
-      {
-        print 1
-      }
-      else
-      {
-        print 0
-      }
+      print 1
     }
     else
     {

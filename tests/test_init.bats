@@ -14,6 +14,28 @@ function teardown {
 }
 
 
+function git_version_ge_2_28_0_for {
+  # Runs is_git_version_ge_2_28_0 with 'git --version' faked to report "$1".
+  # The subshell keeps the fake 'git' away from the rest of the test.
+  local fake_version="$1"
+  (
+    function git { echo "git version $fake_version"; }
+    is_git_version_ge_2_28_0
+  )
+}
+
+
+@test "is_git_version_ge_2_28_0 compares versions correctly" {
+  [ "$(git_version_ge_2_28_0_for '2.28.0')" = 0 ]
+  [ "$(git_version_ge_2_28_0_for '2.39.5 (Apple Git-154)')" = 0 ]
+  [ "$(git_version_ge_2_28_0_for '2.41.0.windows.1')" = 0 ]
+  [ "$(git_version_ge_2_28_0_for '3.0.0')" = 0 ]
+  [ "$(git_version_ge_2_28_0_for '3.1')" = 0 ]
+  [ "$(git_version_ge_2_28_0_for '2.27.9')" = 1 ]
+  [ "$(git_version_ge_2_28_0_for '1.99.0')" = 1 ]
+}
+
+
 @test "secrets dir env var set as expected" {
   _TEST_SECRETS_DIR=${SECRETS_DIR:-".gitsecret"}
   [ "${_TEST_SECRETS_DIR}" = "${_SECRETS_DIR}" ]

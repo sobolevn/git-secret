@@ -8,6 +8,7 @@
 - Report gpg errors when listing public keys, instead of exiting silently
 - `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
   no longer ignores files with the same name in subdirectories
+- Detect gpg 3.x and later as newer than 2.1, so `--pinentry-mode loopback` is still used
 
 ### Misc
 
