@@ -554,15 +554,24 @@ function _get_user_key_expiry {
   # It will return the empty string
   # if there is no expiry date for the user's key
   local username="$1"
-  local line
 
   local secrets_dir_keys
   secrets_dir_keys=$(_get_secrets_dir_keys)
 
+  # Asking gpg for "$username" would also find longer emails containing it,
+  # like 'auser@x' for 'user@x' (#1020). So list every key, and pick the
+  # first one with a user ID that is exactly "$username", read the same way
+  # as in _extract_emails_from_gpg_output.
   # 3>&- closes fd 3 for bats, see https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs
-  line=$($SECRETS_GPG_COMMAND --homedir "$secrets_dir_keys" --no-permission-warning --list-public-keys --with-colon --fixed-list-mode "$username" | grep ^pub: 3>&-)
-
-  echo "$line" | cut -d: -f7
+  $SECRETS_GPG_COMMAND --homedir "$secrets_dir_keys" --no-permission-warning --list-public-keys --with-colon --fixed-list-mode 3>&- | \
+    gawk -F: -v user="$username" '
+      $1 == "pub" { expiry = $7 }
+      $1 == "uid" {
+        id = gensub(/.*<(.*)>.*/, "\\1", "g", $10)
+        gsub(/\([^)]*\)/, "", id)
+        gsub(/^[ \t]+|[ \t]+$/, "", id)
+        if (id == user) { print expiry; exit }
+      }'
 }
 
 

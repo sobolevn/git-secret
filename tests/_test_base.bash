@@ -81,6 +81,10 @@ export TEST_NOEMAIL_COMMENT_USER='user5@gitsecret.io'
 
 export TEST_ATTACKER_USER='attacker1@gitsecret.io'
 
+# TEST_OVERLAP_USER's email ends with TEST_DEFAULT_USER's, and its key
+# expires on 2040-01-01. Only its public key is a fixture. See #1020.
+export TEST_OVERLAP_USER='auser1@gitsecret.io'
+
 
 export TEST_DEFAULT_FILENAME='space file' # has spaces
 export TEST_SECOND_FILENAME='space file two' # has spaces
