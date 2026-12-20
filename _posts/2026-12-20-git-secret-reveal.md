@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'git-secret-reveal'
-date: 2026-12-20 17:44:10 +0000
+date: 2026-12-20 17:48:55 +0000
 permalink: git-secret-reveal
 categories: command
 ---
