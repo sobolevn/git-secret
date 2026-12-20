@@ -15,7 +15,6 @@
 - Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)
 - Abort if a private key was imported into the `git-secret` keyring with gpg 2.1 or newer
   (`private-keys-v1.d/`), as already done for gpg 1.x's `secring.gpg`
-
 - When git can't find the repo, show git's error, which may say why (#891)
 - `tell` and `removeperson` report gpg errors (such as a read-only keyring) instead of exiting silently (#984)
 - Report gpg errors when listing public keys, instead of exiting silently
