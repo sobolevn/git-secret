@@ -25,6 +25,15 @@ $git_error"
     # someone has imported a private key.
     _abort 'it seems that someone has imported a secret key.'
   fi
+
+  # gpg 2.1+ keeps each private key in private-keys-v1.d/<keygrip>.key;
+  # it creates the directory empty, so only a .key file means a private key.
+  local key_file
+  for key_file in "$keys_dir"/private-keys-v1.d/*.key; do
+    if [[ -e "$key_file" ]]; then
+      _abort "it seems that someone has imported a secret key: $key_file"
+    fi
+  done
 }
 
 function _incorrect_usage {
