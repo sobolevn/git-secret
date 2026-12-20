@@ -4,8 +4,12 @@ set -e
 
 function _check_setup {
   # Checking git and secret-plugin setup:
-  if ! _is_inside_git_tree; then
-    _abort "git cannot locate repo. Perhaps use 'git init'/'git clone', then 'git secret init'"
+  # Show git's own error, which may say why, like a repo owned by
+  # another user (#874, #891).
+  local git_error
+  if ! git_error=$(git rev-parse --is-inside-work-tree 2>&1 > /dev/null); then
+    _abort "git cannot locate repo. Perhaps use 'git init'/'git clone', then 'git secret init'. git says:
+$git_error"
   fi
 
   # Checking if the '.gitsecret' dir (or as set by SECRETS_DIR) is not ignored:
