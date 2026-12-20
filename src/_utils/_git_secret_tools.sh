@@ -370,18 +370,12 @@ function _prepend_root_path {
 # if passed a name like 'filename.txt', returns a full path in the repo
 # For #710: if we are in a subdir, fixup the path with the subdir
 function _prepend_relative_root_path {
+  # Like _prepend_root_path, but for a path relative to the current dir.
   local path="$1" # required
 
-  local full_path
-  full_path=$(_prepend_root_path "$path")
-
   local subdir
-  subdir=$(git rev-parse --show-prefix)   # get the subdir of repo, like "subdir/"
-  if [[ -n "$subdir" ]]; then
-    full_path="$(dirname "$full_path")/${subdir}/$(basename "$full_path")"
-  fi
-
-  echo "$full_path"
+  subdir=$(git rev-parse --show-prefix)   # get the subdir of repo, like "subdir/", or ""
+  _prepend_root_path "${subdir}${path}"
 }
 
 function _get_secrets_dir {
