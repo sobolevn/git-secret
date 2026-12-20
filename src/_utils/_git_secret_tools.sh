@@ -635,6 +635,38 @@ function _is_gpg_fingerprint {
 }
 
 
+# shellcheck disable=SC2016
+AWK_GPG_FINGERPRINTS_FOR_EMAIL='
+BEGIN { FS=":" }
+# the first "fpr" line after "pub" is the primary key fingerprint:
+$1 == "pub" { want_fpr=1; next }
+$1 == "fpr" && want_fpr { fpr=$10; want_fpr=0; next }
+$1 == "uid" {
+  # extract the email the same way as _extract_emails_from_gpg_output:
+  uid_email = gensub(/.*<(.*)>.*/, "\\1", "g", $10)
+  gsub(/\([^)]*\)/, "", uid_email)
+  gsub(/[[:space:]]/, "", uid_email)
+  if ( uid_email == email && !(fpr in seen) ) { seen[fpr]=1; print fpr }
+}
+'
+
+function _get_fingerprints_for_email {
+  # Prints the fingerprint of each key with a user id for the given email.
+  local homedir="$1"
+  local email="$2"
+
+  local args=()
+  if [[ -n "$homedir" ]]; then
+    args+=( "--homedir" "$homedir" )
+  fi
+
+  # 3>&- closes fd 3 for bats
+  $SECRETS_GPG_COMMAND "${args[@]}" --no-permission-warning --list-public-keys \
+    --with-colons --fixed-list-mode --with-fingerprint 3>&- | \
+    gawk -v email="$email" "$AWK_GPG_FINGERPRINTS_FOR_EMAIL"
+}
+
+
 function _check_fingerprint_in_keyring {
   # Checks if a key matching the given fingerprint exists in the keyring.
   # Returns 0 if found, 1 if not found.
@@ -691,7 +723,11 @@ function _assert_keyring_emails {
             _abort "no key found in gpg $keyring_name for: $email"
           elif [[ $emails_found -gt 1 ]]; then
             if [[ $allow_duplicates -ne 1 ]]; then
-              _abort "$emails_found keys found in gpg $keyring_name for: $email"
+              local fingerprints
+              fingerprints=$(_get_fingerprints_for_email "$homedir" "$email" | sed 's/^/  /')
+              _abort "$emails_found keys found in gpg $keyring_name for: $email
+use the fingerprint of the key you want instead of the email:
+$fingerprints"
             fi
           fi
       else

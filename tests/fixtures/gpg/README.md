@@ -28,6 +28,11 @@
  `gpg --edit-key user@email` command's `expiry` function. 
   The passphrase is 'user4pass'.
 
+* user2-duplicate has only a public key: a second key for
+  user2@gitsecret.io, with the name 'user2 duplicate' and fingerprint
+  3414F37B0CD0C255CAFA50A92A021D97AB9C6AE7. It is for testing `tell`
+  when more than one key has the same email (#1184).
+
 * user5 was created for issue #527, where keys were being rejected if they 
   didn't have an email address, and had whitespace in their 'comment'.
   using `gpg --full-generate-key` with name 'user5', no email address, 
