@@ -40,6 +40,16 @@ function teardown {
 }
 
 
+@test "run 'cat' with SECRETS_GPG_PASSPHRASE" {
+  local password
+  password=$(test_user_password "$TEST_DEFAULT_USER")
+  SECRETS_GPG_PASSPHRASE="$password" run git secret cat -d "$TEST_GPG_HOMEDIR" "$FILE_TO_HIDE"
+
+  [ "$status" -eq 0 ]
+  [ "$FILE_CONTENTS" == "$output" ]
+}
+
+
 @test "run 'cat' with password argument and SECRETS_VERBOSE=1" {
   local password
   password=$(test_user_password "$TEST_DEFAULT_USER")

@@ -45,7 +45,9 @@ Or reveal with a stricter umask, which works without `-P`:
     -F  - forces reveal to continue even if a file fails to decrypt.
     -d  - specifies `--homedir` option for the `gpg`, basically use this option if you store your keys in a custom location.
     -v  - verbose, shows extra information.
-    -p  - specifies password for noinput mode, adds `--passphrase` option for `gpg`.
+    -p  - passphrase for the gpg key, for non-interactive use. git-secret passes it to `gpg` with `--passphrase-fd`.
+          Other users can see it in `ps` while the command runs, and your shell saves it in its history:
+          prefer `SECRETS_GPG_PASSPHRASE`, or leave both out to have `gpg` ask for the passphrase.
     -P  - preserve permissions of encrypted file in unencrypted file. See PERMISSIONS AND OWNERSHIP above.
     -h  - shows help.
 
@@ -53,6 +55,7 @@ Or reveal with a stricter umask, which works without `-P`:
 ## ENV VARIABLES
 
 - `SECRETS_GPG_COMMAND` changes the default `gpg` command to anything else
+- `SECRETS_GPG_PASSPHRASE` is the passphrase for the gpg key when `-p` is not given; unlike `-p`, other users can't see it in `ps`
 - `SECRETS_GPG_ARMOR` is a boolean to enable [`--armor` mode](https://www.gnupg.org/gph/en/manual/r1290.html) to store secrets in text format over binary
 - `SECRETS_DIR` changes the default `.gitsecret/` folder to another name as documented at [git-secret(7)](https://sobolevn.me/git-secret/)
 - `SECRETS_EXTENSION` changes the default `.secret` file extension

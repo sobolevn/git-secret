@@ -45,6 +45,19 @@ function teardown {
 }
 
 
+@test "run 'changes' with SECRETS_GPG_PASSPHRASE" {
+  local password
+  password=$(test_user_password "$TEST_DEFAULT_USER")
+
+  SECRETS_GPG_PASSPHRASE="$password" run git secret changes -d "$TEST_GPG_HOMEDIR" "$FILE_TO_HIDE"
+  [ "$status" -eq 0 ]
+
+  local num_lines
+  num_lines=$(echo "$output" | wc -l)
+  [[ "$num_lines" -eq 1 ]]
+}
+
+
 @test "run 'changes' with one file changed" {
   local new_content='new content'
   echo "$new_content" >> "$FILE_TO_HIDE"

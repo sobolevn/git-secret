@@ -6,6 +6,8 @@
 
 - `init` also adds gpg's keyring backups (`pubring.gpg~`, `pubring.kbx~`) and CRL cache (`crls.d/`)
   in `.gitsecret/keys` to `.gitignore`, and the docs explain these files (#566, #705)
+- `reveal`, `cat` and `changes` read the passphrase from `SECRETS_GPG_PASSPHRASE`, which, unlike `-p`, other users
+  can't see in `ps`; the passphrase no longer goes through a temporary file on bash before 5.1 (#781)
 
 ### Bugfixes
 

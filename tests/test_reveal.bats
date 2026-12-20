@@ -97,6 +97,55 @@ function teardown {
 }
 
 
+@test "run 'reveal' with SECRETS_GPG_PASSPHRASE" {
+  rm -f "$FILE_TO_HIDE"
+
+  # Without a passphrase it must fail, so gpg-agent isn't supplying a cached one:
+  SECRETS_PINENTRY=error run git secret reveal -d "$TEST_GPG_HOMEDIR"
+  [ "$status" -ne 0 ]
+
+  local password=$(test_user_password "$TEST_DEFAULT_USER")
+  SECRETS_GPG_PASSPHRASE="$password" run git secret reveal -d "$TEST_GPG_HOMEDIR"
+  [ "$status" -eq 0 ]
+  [ "$(cat "$FILE_TO_HIDE")" == "$FILE_CONTENTS" ]
+}
+
+
+@test "run 'reveal' with -p overriding a wrong SECRETS_GPG_PASSPHRASE" {
+  rm -f "$FILE_TO_HIDE"
+
+  local password=$(test_user_password "$TEST_DEFAULT_USER")
+  SECRETS_GPG_PASSPHRASE='wrong' run git secret reveal -d "$TEST_GPG_HOMEDIR" -p "$password"
+  [ "$status" -eq 0 ]
+  [ -f "$FILE_TO_HIDE" ]
+}
+
+
+@test "run 'reveal' does not pass SECRETS_GPG_PASSPHRASE on to gpg" {
+  rm -f "$FILE_TO_HIDE"
+
+  # A gpg wrapper that fails if it can see the variable:
+  local dir
+  dir=$(mktemp -d /tmp/git-secret-fake-gpg.XXXXXX)
+  cat > "$dir/gpg" <<EOF
+#!/usr/bin/env bash
+if [[ -n "\${SECRETS_GPG_PASSPHRASE+set}" ]]; then
+  echo 'gpg: saw SECRETS_GPG_PASSPHRASE' >&2
+  exit 3
+fi
+exec "$SECRETS_GPG_COMMAND" "\$@"
+EOF
+  chmod +x "$dir/gpg"
+
+  local password=$(test_user_password "$TEST_DEFAULT_USER")
+  SECRETS_GPG_COMMAND="$dir/gpg" SECRETS_GPG_PASSPHRASE="$password" \
+    run git secret reveal -d "$TEST_GPG_HOMEDIR"
+  rm -rf "$dir"
+  [ "$status" -eq 0 ]
+  [ -f "$FILE_TO_HIDE" ]
+}
+
+
 @test "run 'reveal' with bad arg" {
   local password=$(test_user_password "$TEST_DEFAULT_USER")
   run git secret reveal -Z -d "$TEST_GPG_HOMEDIR" -p "$password"

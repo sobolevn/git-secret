@@ -34,6 +34,13 @@ fi
 
 # Commands:
 : "${SECRETS_GPG_COMMAND:="gpg"}"
+
+# Keep the passphrase from SECRETS_GPG_PASSPHRASE in a variable we don't export,
+# so gpg and other child processes don't inherit it (#781). This must run before
+# the first gpg call, which is the version check below.
+unset _SECRETS_GPG_PASSPHRASE  # drop any export attribute it came in with
+_SECRETS_GPG_PASSPHRASE="${SECRETS_GPG_PASSPHRASE:-}"
+unset SECRETS_GPG_PASSPHRASE
 # These variables are used in other scripts concatenated into
 # git-secret at build time. ShellCheck cannot see those references.
 # shellcheck disable=SC2034
@@ -875,7 +882,7 @@ function _decrypt {
   local write_to_file=${2:-1} # can be 0 or 1
   local force=${3:-0} # can be 0 or 1
   local homedir=${4:-""}
-  local passphrase=${5:-""}
+  local passphrase=${5:-$_SECRETS_GPG_PASSPHRASE}  # -p wins over SECRETS_GPG_PASSPHRASE
   local error_ok=${6:-0} # can be 0 or 1
 
   local encrypted_filename
@@ -916,7 +923,7 @@ function _decrypt {
     local exit_code
     if [[ -n "$passphrase" ]]; then
       # Pipe the passphrase on stdin: printf is a builtin, so it never shows in `ps`,
-      # and unlike a here-string, bash 3.2 doesn't write it to a temp file (#781).
+      # and unlike a here-string, bash before 5.1 doesn't write it to a temp file (#781).
       printf '%s\n' "$passphrase" | \
         $SECRETS_GPG_COMMAND "${args[@]}" --batch --yes --no-tty --passphrase-fd 0 "$encrypted_filename"
       exit_code=$?

@@ -19,7 +19,9 @@ Note this command can be affected by the `SECRETS_PINENTRY` environment variable
 ## OPTIONS
 
     -d  - specifies `--homedir` option for the `gpg`, use this option if you store your keys in a custom location.
-    -p  - specifies password for noinput mode, adds `--passphrase` option for `gpg`.
+    -p  - passphrase for the gpg key, for non-interactive use. git-secret passes it to `gpg` with `--passphrase-fd`.
+          Other users can see it in `ps` while the command runs, and your shell saves it in its history:
+          prefer `SECRETS_GPG_PASSPHRASE`, or leave both out to have `gpg` ask for the passphrase.
     -h  - shows help.
 
 

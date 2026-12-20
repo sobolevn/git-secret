@@ -99,7 +99,7 @@ One way of doing it is the following:
 1. [create a gpg key](#using-gpg) for your CI/CD environment. You can chose any name and email address you want: for instance `MyApp Example <myapp@example.com>`
 if your app is called MyApp and your CI/CD provider is Example. It is easier not to define a passphrase for that key. However, if defining a passphrase is unavoidable, use a unique passphrase for the private key.
 2. run `gpg --armor --export-secret-key myapp@example.com` to get your private key value
-3. Create an env var on your CI/CD server `GPG_PRIVATE_KEY` and assign it the private key value. If a passphrase has been setup for the private key, create another env var on the CI/CD server `GPG_PASSPHRASE` and assign it the passphrase of the private key.
+3. Create an env var on your CI/CD server `GPG_PRIVATE_KEY` and assign it the private key value. If a passphrase has been setup for the private key, create another env var on the CI/CD server `SECRETS_GPG_PASSPHRASE` and assign it the passphrase of the private key.
 4. Then write your Continuous Deployment build script. For instance:
 
 ```shell
@@ -110,9 +110,9 @@ if your app is called MyApp and your CI/CD provider is Example. It is easier not
 echo "$GPG_PRIVATE_KEY" > ./private_key.gpg
 # Import private key and avoid the "Inappropriate ioctl for device" error
 gpg --batch --yes --pinentry-mode loopback --import private_key.gpg
-# Reveal secrets without user interaction and with passphrase. If no passphrase
-# is created for the key, remove `-p $GPG_PASSPHRASE`
-git secret reveal -p "$GPG_PASSPHRASE"
+# Reveal secrets without user interaction. If the key has a passphrase, it is read
+# from SECRETS_GPG_PASSPHRASE; `-p` would also work, but shows the passphrase in `ps`.
+git secret reveal
 # carry on with your build script, secret files are available ...
 ```
 
@@ -144,6 +144,10 @@ The settings available to be changed are:
 * `$SECRETS_GPG_COMMAND` - sets the `gpg` alternatives, defaults to `gpg`.
 It can be changed to `gpg`, `gpg2`, `pgp`, `/usr/local/gpg` or any other value.
 After doing so rerun the tests to be sure that it won't break anything. Tested with `gpg` and `gpg2`.
+
+* `$SECRETS_GPG_PASSPHRASE` - the passphrase for the gpg key, used by `reveal`, `cat` and `changes` when `-p` is not given.
+Unlike `-p`, other users can't see it in `ps`, and `git-secret` doesn't pass it on to `gpg` or other programs it runs.
+To keep it out of your shell history, don't type the passphrase on the command line: set it from your CI/CD secrets, or with `read -rs SECRETS_GPG_PASSPHRASE; export SECRETS_GPG_PASSPHRASE`.
 
 * `$SECRETS_GPG_ARMOR` - sets the `gpg` [`--armor` mode](https://www.gnupg.org/gph/en/manual/r1290.html). Can be set to `1` to store secrets file as text. By default is `0` and store files as binaries.
 
