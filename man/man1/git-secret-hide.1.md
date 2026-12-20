@@ -54,7 +54,7 @@ not be been modified since the last time they were encrypted.
 ## ENV VARIABLES
 
 - `SECRETS_GPG_COMMAND` changes the default `gpg` command to anything else
-- `SECRETS_GPG_ARMOR` selects ASCII-armored output as documented at [git-secret(7)](https://sobolevn.me/git-secret/)
+- `SECRETS_GPG_ARMOR` requests ASCII-armored output as documented at [git-secret(7)](https://sobolevn.me/git-secret/)
 - `SECRETS_DIR` changes the default `.gitsecret/` folder to another name as documented at [git-secret(7)](https://sobolevn.me/git-secret/)
 - `SECRETS_EXTENSION` changes the default `.secret` file extension
 - `SECRETS_VERBOSE` changes the output verbosity as documented at [git-secret(7)](https://sobolevn.me/git-secret/)
