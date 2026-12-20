@@ -46,7 +46,7 @@ BEGIN { FS=":"; OFS=":"; cnt=0; }
     cnt++
   }
 }
-END { if ( cnt > 0 ) print "0"; else print "1"; }
+END { exit ( cnt > 0 ? 0 : 1 ) }
 '
 
 # shellcheck disable=SC2016
@@ -220,20 +220,14 @@ function _gawk_inplace {
 function _get_record_filename {
   # Returns 1st field from passed record
   local record="$1"
-  local filename
-  filename=$(echo "$record" | awk -F: '{print $1}')
-
-  echo "$filename"
+  echo "$record" | awk -F: '{print $1}'
 }
 
 
 function _get_record_hash {
   # Returns 2nd field from passed record
   local record="$1"
-  local hash
-  hash=$(echo "$record" | awk -F: '{print $2}')
-
-  echo "$hash"
+  echo "$record" | awk -F: '{print $2}'
 }
 
 
@@ -243,7 +237,7 @@ function _fsdb_has_record {
   local key="$1"  # required
   local fsdb="$2" # required
 
-  # 0 on contains, 1 for error.
+  # Succeeds (exit 0) if the fsdb has a record for key.
   gawk -v key="$key" "$AWK_FSDB_HAS_RECORD" "$fsdb"
 }
 
@@ -291,21 +285,17 @@ function _invalid_option_for {
 
 
 function _check_ignore {
+  # Succeeds (exit 0) if the file is ignored by git.
   local filename="$1" # required
 
-  local result
-  result="$(git check-ignore -q "$filename"; echo $?)"
-  # returns 1 when not ignored, and 0 when ignored
-  echo "$result"
+  git check-ignore -q "$filename"
 }
 
 
 function _git_normalize_filename {
   local filename="$1" # required
 
-  local result
-  result=$(git ls-files --full-name -o "$filename")
-  echo "$result"
+  git ls-files --full-name -o "$filename"
 }
 
 
@@ -339,24 +329,16 @@ function _add_ignored_file {
 
 
 function _is_inside_git_tree {
-  # Checks if we are working inside the `git` tree.
-  local result
-  result=$(git rev-parse --is-inside-work-tree > /dev/null 2>&1; echo $?)
-
-  echo "$result"
+  # Succeeds (exit 0) if we are working inside the `git` tree.
+  git rev-parse --is-inside-work-tree > /dev/null 2>&1
 }
 
 
 function _is_tracked_in_git {
+  # Succeeds (exit 0) if the file is tracked by git.
   local filename="$1" # required
-  local result
-  result="$(git ls-files --error-unmatch "$filename" >/dev/null 2>&1; echo $?)"
 
-  if [[ "$result" -eq 0 ]]; then
-    echo "1"
-  else
-    echo "0"
-  fi
+  git ls-files --error-unmatch "$filename" >/dev/null 2>&1
 }
 
 
@@ -367,9 +349,7 @@ function _get_git_root_path {
   # since `.gitsecret` (or value set by SECRETS_DIR env var)
   # must be in the same dir.
 
-  local result
-  result=$(_clean_windows_path "$(git rev-parse --show-toplevel)")
-  echo "$result"
+  _clean_windows_path "$(git rev-parse --show-toplevel)"
 }
 
 
@@ -437,6 +417,12 @@ function _message {
 }
 
 
+function _verbose_message {
+  if [[ -n "$_SECRETS_VERBOSE" ]]; then
+    _message "$1"
+  fi
+}
+
 function _abort {
   local message="$1" # required
   local exit_code=${2:-"1"}     # defaults to 1
@@ -481,9 +467,7 @@ function _find_and_remove_secrets_formatted {
     encrypted_filename=$(_get_encrypted_filename "$filename")
     if [[ -f "$encrypted_filename" ]]; then
       rm "$encrypted_filename"
-      if [[ -n "$_SECRETS_VERBOSE" ]]; then
-        echo "git-secret: deleted: $encrypted_filename"
-      fi
+      _verbose_message "deleted: $encrypted_filename"
     fi
   done
 }
@@ -530,11 +514,12 @@ function _secrets_dir_is_not_ignored {
   local git_secret_dir
   git_secret_dir=$(_get_secrets_dir)
 
-  local ignores
-  ignores=$(_check_ignore "$git_secret_dir")
-
-  if [[ ! $ignores -eq 1 ]]; then
+  local ignore_status=0
+  _check_ignore "$git_secret_dir" || ignore_status=$?
+  if [[ "$ignore_status" -eq 0 ]]; then
     _abort "entry already in .gitignore: $git_secret_dir"
+  elif [[ "$ignore_status" -ne 1 ]]; then
+    _abort "unable to check ignore status: $git_secret_dir" "$ignore_status"
   fi
 }
 
@@ -609,9 +594,7 @@ function _get_user_key_expiry {
   # 3>&- closes fd 3 for bats, see https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs
   line=$($SECRETS_GPG_COMMAND --homedir "$secrets_dir_keys" --no-permission-warning --list-public-keys --with-colon --fixed-list-mode "$username" | grep ^pub: 3>&-)
 
-  local expiry_epoch
-  expiry_epoch=$(echo "$line" | cut -d: -f7)
-  echo "$expiry_epoch"
+  echo "$line" | cut -d: -f7
 }
 
 
@@ -778,9 +761,7 @@ function _extract_emails_from_gpg_output {
   #  (and maybe a comment) and we pass it through.
   # Sed at the end removes any 'comment' that appears in parentheses, for #530
   # 3>&- closes fd 3 for bats, see https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs
-  local emails
-  emails=$(echo "$result" | gawk -F: '{print gensub(/.*<(.*)>.*/, "\\1", "g", $10); }' | sed 's/([^)]*)//g' 3>&-)
-  echo "$emails"
+  echo "$result" | gawk -F: '{print gensub(/.*<(.*)>.*/, "\\1", "g", $10); }' | sed 's/([^)]*)//g' 3>&-
 }
 
 
@@ -801,10 +782,8 @@ function _get_recipients {
   # These users are called 'recipients' in the `gpg` terms.
   # It basically just parses the `gpg` public keys
 
-  local result
   # put -r before each user:
-  result=$(_get_users_in_gitsecret_keyring | sed 's/^/-r/')
-  echo "$result"
+  _get_users_in_gitsecret_keyring | sed 's/^/-r/'
 }
 
 

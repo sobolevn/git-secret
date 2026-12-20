@@ -4,9 +4,7 @@ set -e
 
 function _check_setup {
   # Checking git and secret-plugin setup:
-  local is_tree
-  is_tree=$(_is_inside_git_tree)
-  if [[ "$is_tree" -ne 0 ]]; then
+  if ! _is_inside_git_tree; then
     _abort "git cannot locate repo. Perhaps use 'git init'/'git clone', then 'git secret init'"
   fi
 

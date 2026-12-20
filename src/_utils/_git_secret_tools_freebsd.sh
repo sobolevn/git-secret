@@ -28,17 +28,14 @@ function __sha256_freebsd {
 }
 
 function __get_octal_perms_freebsd {
-  local filename
-  filename=$1
-  local perms
-  perms=$(stat -f "%04OLp" "$filename")
-  # perms is a string like '0644'.
+  local filename="$1"
+  # prints a string like '0644'.
   # In the "%04OLp':
   #   the '04' means 4 digits, 0 padded.  So we get 0644, not 644.
   #   the 'O' means Octal.
   #   the 'Lp' means 'low subfield of file type and permissions (st_mode).'
   #     (without 'L' you get 6 digits like '100644'.)
-  echo "$perms"
+  stat -f "%04OLp" "$filename"
 }
 
 function __epoch_to_date_freebsd {

@@ -49,9 +49,7 @@ function remove {
       encrypted_filename=$(_get_encrypted_filename "$path")
 
       rm "$encrypted_filename" # fail on error
-      if [[ -n "$_SECRETS_VERBOSE" ]]; then
-          _message "deleted: $encrypted_filename"
-      fi
+      _verbose_message "deleted: $encrypted_filename"
     fi
   done
 
