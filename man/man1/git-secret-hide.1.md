@@ -11,6 +11,9 @@ git-secret-hide - encrypts all added files with repo keyring.
 
 Then anyone enabled via `git secret tell` can decrypt these files. 
 
+Files are encrypted to every key in the `git-secret` keyring. If there are two keys for one email,
+either key will be able to decrypt the files.
+
 Under the hood, `git-secret` uses the keyring of public keys in `.gitsecret/keys` to _encrypt_ files,
 encrypted versions are typically called `filename.txt.secret`.
 
