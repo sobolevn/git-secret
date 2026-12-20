@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'git-secret-init'
-date: 2026-12-20 14:08:17 +0000
+date: 2026-12-20 14:13:40 +0000
 permalink: git-secret-init
 categories: command
 ---
@@ -23,12 +23,22 @@ Until a repository is initialized with `git secret init`, all other `git-secret`
 If a `.gitsecret` directory already exists, `git-secret-init` exits without making any changes.
 Otherwise, 
 
-* `.gitignore` is modified to ignore `git-secret`'s `random_seed_file`,
-and to not ignore `.secret` files,
-
 * a .gitsecret directory is created with the sub-directories /keys and /paths,
 
-* The `.gitsecret/keys` subdirectory permission is set to 700 to make gnupg happy.
+* The `.gitsecret/keys` subdirectory permission is set to 700 to make gnupg happy,
+
+* these lines are added to `.gitignore`, unless they are already there:
+
+        .gitsecret/keys/random_seed
+        .gitsecret/keys/pubring.gpg~
+        .gitsecret/keys/pubring.kbx~
+        .gitsecret/keys/crls.d/
+        !*.secret
+
+gpg may create one or more of the first four in `.gitsecret/keys` as it works: `random_seed` holds its random state,
+the `~` files are backups made when the keyring changes, and `crls.d/` caches certificate revocation lists.
+They are local files that should not be committed.
+The last line keeps encrypted `.secret` files from being ignored.
 
 See [git-secret(7)](https://sobolevn.me/git-secret/git-secret) for information about renaming the .gitsecret
 folder with the `SECRETS_DIR` environment variable, and changing the extension `git-secret` uses for secret files
