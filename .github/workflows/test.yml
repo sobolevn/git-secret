@@ -38,6 +38,7 @@ jobs:
           - debian-gnupg1  # We need to test legacy version of gnupg
           - debian-gnupg2
           - fedora
+          - gentoo
           - rocky
           - ubuntu
     steps:
