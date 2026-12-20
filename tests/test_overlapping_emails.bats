@@ -112,3 +112,32 @@ function encryption_key_id {
   _gpgtest --yes --delete-key "$fingerprint1" >> "$TEST_OUTPUT_FILE" 2>&1
   _gpgtest --yes --delete-key "$fingerprint2" >> "$TEST_OUTPUT_FILE" 2>&1
 }
+
+
+@test "run 'removeperson' when one email has two keys" {
+  install_fixture_key "$TEST_SECOND_USER"
+  local fingerprint1
+  fingerprint1=$(get_gpg_public_fingerprint_by_email "$TEST_SECOND_USER")
+  install_fixture_key "user2-duplicate"
+  local fingerprint2='3414F37B0CD0C255CAFA50A92A021D97AB9C6AE7'
+
+  {
+    git secret tell -d "$TEST_GPG_HOMEDIR" "$fingerprint1"
+    git secret tell -d "$TEST_GPG_HOMEDIR" "$fingerprint2"
+    git secret tell -d "$TEST_GPG_HOMEDIR" "$FINGERPRINT"
+  } >> "$TEST_OUTPUT_FILE" 2>&1
+
+  # A fingerprint removes only that key:
+  run git secret removeperson "$fingerprint2"
+  [ "$status" -eq 0 ] || false
+  [ "$(_get_all_fingerprints "$(_get_secrets_dir_keys)" | sort)" = "$(printf '%s\n' "$fingerprint1" "$FINGERPRINT" | sort)" ] || false
+
+  # The email removes every key it has:
+  git secret tell -d "$TEST_GPG_HOMEDIR" "$fingerprint2" >> "$TEST_OUTPUT_FILE" 2>&1
+  run git secret removeperson "$TEST_SECOND_USER"
+  [ "$status" -eq 0 ] || false
+  [ "$(_get_all_fingerprints "$(_get_secrets_dir_keys)")" = "$FINGERPRINT" ]
+
+  _gpgtest --yes --delete-key "$fingerprint1" >> "$TEST_OUTPUT_FILE" 2>&1
+  _gpgtest --yes --delete-key "$fingerprint2" >> "$TEST_OUTPUT_FILE" 2>&1
+}
