@@ -5,10 +5,12 @@
 ### Bugfixes
 
 - `tell` and `removeperson` now check every email or fingerprint given, not only the first
+- When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
 - Fix `reveal` and `cat` of a file in a nested dir when run from a repo subdir
 - Report gpg errors when listing public keys, instead of exiting silently
 - `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
   no longer ignores files with the same name in subdirectories
+- Detect gpg 3.x and later as newer than 2.1, so `--pinentry-mode loopback` is still used
 
 ### Misc
 

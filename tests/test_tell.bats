@@ -308,6 +308,32 @@ function teardown {
 }
 
 
+@test "run 'tell' with an email that has more than one key" {
+  install_fixture_key "$TEST_SECOND_USER"
+  local fingerprint1
+  fingerprint1=$(get_gpg_public_fingerprint_by_email "$TEST_SECOND_USER")
+
+  # a second key with the same email:
+  install_fixture_key "user2-duplicate"
+  local fingerprint2='3414F37B0CD0C255CAFA50A92A021D97AB9C6AE7'
+
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$TEST_SECOND_USER"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"2 keys found in gpg user keyring for: $TEST_SECOND_USER"* ]] || false
+  [[ "$output" == *"use the fingerprint of the key you want"* ]] || false
+  [[ "$output" == *"$fingerprint1"* ]] || false
+  [[ "$output" == *"$fingerprint2"* ]] || false
+
+  # and using one of those fingerprints works:
+  run git secret tell -d "$TEST_GPG_HOMEDIR" "$fingerprint2"
+  [ "$status" -eq 0 ]
+
+  # Cleaning up: by fingerprint, since the email matches two keys
+  _gpgtest --yes --delete-key "$fingerprint1" >> "$TEST_OUTPUT_FILE" 2>&1
+  _gpgtest --yes --delete-key "$fingerprint2" >> "$TEST_OUTPUT_FILE" 2>&1
+}
+
+
 @test "run 'tell' with invalid fingerprint" {
   # A hex string that doesn't match any key
   run git secret tell -d "$TEST_GPG_HOMEDIR" "DEADBEEFDEADBEEFDEADBEEFDEADBEEFDEADBEEF"
