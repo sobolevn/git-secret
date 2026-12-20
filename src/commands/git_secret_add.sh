@@ -67,7 +67,13 @@ function add {
     key=$(_git_normalize_filename "$item")
 
     # Adding files into system, skipping duplicates.
-    if ! _fsdb_has_record "$key" "$fsdb"; then
+    local record_status
+    record_status=0
+    _fsdb_has_record "$key" "$fsdb" || record_status=$?
+    if [[ "$record_status" -gt 1 ]]; then
+      _abort "unable to read path mappings: $fsdb" "$record_status"
+    fi
+    if [[ "$record_status" -eq 1 ]]; then
       echo "$key" >> "$fsdb"
       _verbose_message "adding file: $key"
 
