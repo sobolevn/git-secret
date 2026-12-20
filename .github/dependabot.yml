@@ -58,6 +58,11 @@ updates:
     interval: weekly
 
 - package-ecosystem: docker
+  directory: ".ci/docker-ci/gentoo"
+  schedule:
+    interval: weekly
+
+- package-ecosystem: docker
   directory: ".ci/docker-ci/alpine"
   schedule:
     interval: weekly
