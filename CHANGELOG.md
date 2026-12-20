@@ -4,6 +4,7 @@
 
 ### Bugfixes
 
+- `make -j` no longer builds a `git-secret` without its version when `clean` runs alongside `build` (#970)
 - When gpg exits successfully but doesn't create the revealed file, `reveal` says what to check (#871)
 - When git can't find the repo, show git's error, which may say why (#891)
 - `tell` and `removeperson` report gpg errors (such as a read-only keyring) instead of exiting silently (#984)

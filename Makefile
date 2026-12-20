@@ -1,4 +1,9 @@
 SHELL:=bash
+
+# Run targets one at a time, even with 'make -j': otherwise 'clean' can run
+# alongside 'build' (e.g. 'make -j4 clean build', or 'build-release'), and
+# delete git-secret while it's being written. See #970.
+.NOTPARALLEL:
 PREFIX?="/usr"
 DESTDIR?=
 
