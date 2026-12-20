@@ -37,6 +37,7 @@
 
 - `init` also adds gpg's keyring backups (`pubring.gpg~`, `pubring.kbx~`) and CRL cache (`crls.d/`)
   in `.gitsecret/keys` to `.gitignore`, and the docs explain these files (#566, #705)
+- If GNU parallel is installed, run test files in parallel, one per CPU; `TEST_JOBS` sets how many
 - Have `hide -v` show output from gnupg
 - Improve error messaging when we cannot find git repo (#874)
 - Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
