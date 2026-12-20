@@ -68,7 +68,7 @@ jobs:
       uses: vmactions/freebsd-vm@v1
       with:
         usesh: true
-        prepare: pkg install -y gnupg bash gmake git gawk
+        prepare: pkg install -y gnupg bash gmake git gawk parallel
         run: gmake test
 
   windows-wsl-ci:
@@ -78,7 +78,7 @@ jobs:
       with:
         distribution: Ubuntu-22.04
         update: 'true'
-        additional-packages: gnupg make man git gawk file
+        additional-packages: gnupg make man git gawk file parallel
     - run: git config --global core.autocrlf input
     - uses: actions/checkout@v7
     - shell: wsl-bash {0}
