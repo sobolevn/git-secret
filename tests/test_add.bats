@@ -334,5 +334,5 @@ function teardown {
   rm -f "$TEST_DEFAULT_FILENAME"
   rm -rf "$outside"
   [ "$status" -ne 0 ]
-  [[ "$output" == *"not a regular file inside the repo"* ]]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
 }

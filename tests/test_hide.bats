@@ -170,7 +170,7 @@ function teardown {
   run git secret hide
   rm -rf "$outside"
   [ "$status" -ne 0 ]
-  [[ "$output" == *"not a regular file inside the repo"* ]]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
   [ ! -f "$(_get_encrypted_filename "$FILE_TO_HIDE")" ]
 }
 
@@ -189,7 +189,7 @@ function teardown {
   rm -f subdir
   rm -rf "$outside"
   [ "$status" -ne 0 ]
-  [[ "$output" == *"not a regular file inside the repo"* ]]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
 }
 
 
@@ -205,8 +205,8 @@ function teardown {
   rm -rf "$outside"
   rm -f "$TEST_SECOND_FILENAME"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"not a regular file inside the repo"* ]]
-  [[ "$output" == *"1 of 2 files are hidden"* ]]
+  [[ "$output" == *"not a regular file inside the repo"* ]] || false
+  [[ "$output" == *"1 of 2 files are hidden"* ]] || false
   [ ! -f "$(_get_encrypted_filename "$FILE_TO_HIDE")" ]
 }
 
