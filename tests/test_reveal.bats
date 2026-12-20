@@ -294,6 +294,30 @@ function teardown {
   rm -rf subdir
 }
 
+@test "run 'reveal' with named file in a nested dir from subdir" {
+  local password
+  password=$(test_user_password "$TEST_DEFAULT_USER")
+
+  mkdir -p subdir/nested
+  echo "content2" > subdir/nested/new_filename.txt
+
+  ( # start subshell for subdir tests
+    cd subdir
+    run git secret add nested/new_filename.txt
+    [ "$status" -eq 0 ]
+    run git secret hide
+    [ "$status" -eq 0 ]
+
+    rm nested/new_filename.txt
+    run git secret reveal -d "$TEST_GPG_HOMEDIR" -p "$password" nested/new_filename.txt
+    [ "$status" -eq 0 ]
+    [ "$(cat nested/new_filename.txt)" = "content2" ]
+  ) # end subshell
+
+  # clean up
+  rm -rf subdir
+}
+
 @test "run 'reveal' for all files from subdir" {
   local password
   password=$(test_user_password "$TEST_DEFAULT_USER")
