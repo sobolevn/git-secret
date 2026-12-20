@@ -30,6 +30,8 @@ RUN getuto \
     sys-apps/diffutils \
     sys-apps/file \
     sys-process/procps \
+    # Runs the test files in parallel:
+    sys-process/parallel \
   && emerge --getbinpkg --noreplace --quiet-build \
     app-crypt/gnupg \
     dev-vcs/git \
@@ -38,4 +40,5 @@ RUN getuto \
     sys-apps/diffutils \
     sys-apps/file \
     sys-process/procps \
+    sys-process/parallel \
   && rm -rf /var/cache/binpkgs/* /var/cache/distfiles/*

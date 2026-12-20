@@ -13,6 +13,8 @@ Your contributions are always welcome!
    You can also try the experimental `SECRETS_TEST_VERBOSE=1 make test`, which will
    show you a lot of debug output while the tests are running.
    Note that 'experimental' features may change or be removed in a future version of `git-secret`.
+   If GNU parallel is installed, `make test` runs the test files in parallel, one per CPU;
+   the environment variable `SECRETS_TEST_JOBS` sets how many, e.g. `SECRETS_TEST_JOBS=1 make test`.
 
 4. If you want to test on multiple operating systems just push your PR, GitHub Actions will cover everything else
 
