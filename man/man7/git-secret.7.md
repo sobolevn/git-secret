@@ -178,12 +178,12 @@ You can change the name of this directory using the SECRETS_DIR environment vari
 Use the various `git-secret` commands to manipulate the files in `.gitsecret`,
 you should not change the data in these files directly.
 
-Exactly which files exist in the `.gitsecret` folder and what their contents are
-vary slightly across different versions of gpg. Also, some versions of gpg
-might not work well with keyrings created or modified with newer versions of gpg. 
-Thus it is best to use git-secret with the same version of gpg being used by all users.
-This can be forced by installing matching versions of gpg 
-and using `SECRETS_GPG_COMMAND` environment variable.
+The files in the `.gitsecret` folder and their contents can vary between GnuPG versions.
+Older versions of GnuPG may be unable to use keyrings created or modified by newer versions.
+To avoid compatibility problems, install the same GnuPG version on each system.
+If that version is installed as `/usr/local/bin/gpg2`, run
+`export SECRETS_GPG_COMMAND=/usr/local/bin/gpg2` in your shell.
+Compare the output of `"$SECRETS_GPG_COMMAND" --version` across systems.
 
 For example, there is an issue between `gpg` version 2.1.20 and later versions
 which can cause problems reading and writing keyring files between systems
