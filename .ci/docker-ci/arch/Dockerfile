@@ -17,4 +17,6 @@ RUN pacman -Sy --needed --noconfirm archlinux-keyring \
     file \
     make \
     procps \
+    # Runs the test files in parallel:
+    parallel \
   && pacman -Scc --noconfirm
