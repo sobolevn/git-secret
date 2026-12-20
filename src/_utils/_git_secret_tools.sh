@@ -433,7 +433,7 @@ function _find_and_remove_secrets_formatted {
     local path # absolute path
     encrypted_filename=$(_get_encrypted_filename "$filename")
     if [[ -f "$encrypted_filename" ]]; then
-      rm "$encrypted_filename"
+      rm -- "$encrypted_filename"
       _verbose_message "deleted: $encrypted_filename"
     fi
   done
@@ -654,6 +654,35 @@ function _get_fingerprints_for_email {
 }
 
 
+function _get_fingerprints_for_emails {
+  # Prints one fingerprint per line for each email or fingerprint given.
+  # gpg would take an email as a substring: 'user@x' also finds 'auser@x'.
+  # So emails are matched exactly here (#1020), and fingerprints passed on.
+  local homedir="$1"
+  shift
+
+  local email
+  for email in "$@"; do
+    if _is_gpg_fingerprint "$email"; then
+      printf '%s\n' "$email"
+    else
+      _get_fingerprints_for_email "$homedir" "$email"
+    fi
+  done
+}
+
+
+function _get_all_fingerprints {
+  # Prints the fingerprint of every key in the keyring.
+  local homedir="$1"
+
+  # 3>&- closes fd 3 for bats
+  $SECRETS_GPG_COMMAND --homedir "$homedir" --no-permission-warning --list-public-keys \
+    --with-colons --fixed-list-mode --with-fingerprint 3>&- | \
+    gawk -F: '$1 == "pub" { want_fpr=1; next } $1 == "fpr" && want_fpr { print $10; want_fpr=0 }'
+}
+
+
 function _check_fingerprint_in_keyring {
   # Checks if a key matching the given fingerprint exists in the keyring.
   # Returns 0 if found, 1 if not found.
@@ -730,9 +759,10 @@ $fingerprints"
 
 
 function _get_encrypted_filename {
-  local filename
-  filename="$(dirname "$1")/$(basename "$1" "$SECRETS_EXTENSION")"
-  echo "${filename}${SECRETS_EXTENSION}" | sed -e 's#^\./##'
+  # Uses parameter expansion, not dirname and basename, which would take
+  # a name like '-e' as an option.
+  local filename="${1%"$SECRETS_EXTENSION"}"
+  printf '%s\n' "${filename#./}${SECRETS_EXTENSION}"
 }
 
 
@@ -801,8 +831,12 @@ function _get_recipients {
   # These users are called 'recipients' in the `gpg` terms.
   # It basically just parses the `gpg` public keys
 
-  # put -r before each user:
-  _get_users_in_gitsecret_keyring | sed 's/^/-r/'
+  # Warns about invalid keys:
+  _get_users_in_gitsecret_keyring > /dev/null
+
+  # Use fingerprints, not emails: gpg would take an email as a substring
+  # and could encrypt to the wrong key (#1020).
+  _get_all_fingerprints "$(_get_secrets_dir_keys)" | sed 's/^/-r/'
 }
 
 
