@@ -11,6 +11,7 @@
 - `add` anchors new `.gitignore` entries to the repo root, so adding a top-level file
   no longer ignores files with the same name in subdirectories
 - Detect gpg 3.x and later as newer than 2.1, so `--pinentry-mode loopback` is still used
+- Handle secret files whose names look like options, such as `-e` or `-n`
 
 ### Misc
 
@@ -21,6 +22,7 @@
 - Temporarily disable apk builds on alpine (#881)
 - Have `hide -v` show output from gnupg
 - Simplify internal helpers: yes/no checks now use exit status, and fewer subshells
+- Remove the unused `_set_config` and `__replace_in_file_*` helpers
 - Documentation updates and fixes
 
 

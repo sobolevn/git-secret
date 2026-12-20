@@ -238,6 +238,22 @@ function teardown {
 }
 
 
+@test "run 'add' for file named like an echo option" {
+  local filename='-e'
+  echo "content" > "./$filename"
+
+  run git secret add -- "$filename"
+  [ "$status" -eq 0 ]
+
+  local path_mappings
+  path_mappings=$(_get_secrets_dir_paths_mapping)
+  [ "$(cat "$path_mappings")" = "$filename" ]
+
+  # Cleaning up:
+  rm -- "$filename" ".gitignore"
+}
+
+
 @test "run 'add' for multiple files, and test .gitignore contents" {
   # Preparations:
   local filename1="$TEST_DEFAULT_FILENAME"
