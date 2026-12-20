@@ -18,6 +18,9 @@ in order for the new user to be able to decrypt the files.
 multiple keys in your keyring with specified email addresses, or if one of the specified emails
 is already associated with a key in the `git-secret` repo's keyring.
 
+If someone has two keys for one email, you can add both by using their fingerprints.
+Files are encrypted to every key in the `git-secret` keyring, so either key will be able to decrypt them.
+
 Under the hood, `git-secret-tell` searches in the current user's `gnupg` keyring for public key(s) of passed
 email(s) or fingerprint(s), then imports the corresponding public key(s) into your `git-secret` repo's keyring.
 

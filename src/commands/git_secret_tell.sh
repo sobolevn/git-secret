@@ -83,16 +83,28 @@ function tell {
     # shellcheck disable=SC2154
     local keyfile="$temporary_filename"
 
+    # Export by fingerprint: gpg would also export keys whose email
+    # contains this one (#1020).
+    local fingerprints=()
+    local fingerprint
+    while read -r fingerprint; do
+      fingerprints+=( "$fingerprint" )
+    done < <(_get_fingerprints_for_emails "$homedir" "$email")
+    if [[ "${#fingerprints[@]}" -eq 0 ]]; then
+      _abort "no key found for '$email'."
+    fi
+
     # 3>&- closes fd 3 for bats, see https://github.com/bats-core/bats-core/blob/master/docs/source/writing-tests.md#file-descriptor-3-read-this-if-bats-hangs
     # `|| exit_code=$?` keeps `set -e` from exiting before we can report gpg errors
     local exit_code=0
     if [[ -z "$homedir" ]]; then
-      $SECRETS_GPG_COMMAND --export -a "$email" > "$keyfile" 3>&- || exit_code=$?
+      $SECRETS_GPG_COMMAND --export -a "${fingerprints[@]}" > "$keyfile" 3>&- || exit_code=$?
+      exit_code=$?
     else
       # This means that homedir is set as an extra argument via `-d`:
       # we no longer use --no-permission-warning here, for #811
       $SECRETS_GPG_COMMAND --homedir="$homedir" \
-        --export -a "$email" > "$keyfile" 3>&- || exit_code=$?
+        --export -a "${fingerprints[@]}" > "$keyfile" 3>&- || exit_code=$?
     fi
     if [[ "$exit_code" -ne 0 ]]; then
       _abort "problem exporting public key for '$email' with gpg: exit code $exit_code"

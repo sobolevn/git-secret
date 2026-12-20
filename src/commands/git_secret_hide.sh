@@ -29,7 +29,7 @@ function _optional_delete {
       local filename
       filename=$(_get_record_filename "$line")
       if [[ -e "$filename" ]]; then 
-        rm "$filename"
+        rm -- "$filename"
         _verbose_message "deleted: $filename"
       fi
     done < "$path_mappings"

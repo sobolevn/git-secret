@@ -7,6 +7,10 @@
 - `tell` and `removeperson` report gpg errors (such as a read-only keyring) instead of exiting silently (#984)
 - `whoknows -l` shows the right expiry when one user's email contains another's,
   like `user@x` and `auser@x` (#1020)
+- `tell`, `removeperson` and `hide` find keys by exact email, so `user@x`
+  no longer also matches `auser@x`; `hide` encrypts to every key of an email
+- `hide`, `cat`, `changes`, `clean` and `remove` work on files named like
+  options, such as `-e`
 - `tell` and `removeperson` now check every email or fingerprint given, not only the first
 - When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
 - Fix `reveal` and `cat` of a file in a nested dir when run from a repo subdir
