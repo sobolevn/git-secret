@@ -8,9 +8,7 @@
 - When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
 - Documentation updates: links point to the new site, sobolevn.me/git-secret;
-  updated contributor build, test and release steps; typo fixes
-- The docs explain how to stop other users from reading revealed files, using `reveal -P` or a stricter umask
-- The docs explain that after `removeperson`, you should also change the secrets themselves
+  updated contributor build, test and release steps; using `reveal -P` and stricter umask.
 
 ### Bugfixes
 
@@ -32,9 +30,8 @@
 - `whoknows -l` shows the right expiry when one user's email is a substring of another's,
   like `user@x` and `auser@x` (#1020)
 - `tell`, `removeperson` and `hide` find keys by exact email, so `user@x`
-  no longer also matches `auser@x`; `hide` encrypts to every key of an email
-- `add` and `hide` only accept regular files inside the repo
-- `reveal` only writes regular files inside the repo
+  no longer also matches `auser@x`
+- `add`, `hide`, and `reveal` only read and write regular files inside the repo
 
 ### Misc
 
