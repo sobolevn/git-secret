@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 'git-secret-add'
-date: 2026-12-20 23:00:24 +0000
+date: 2026-12-21 06:54:12 +0000
 permalink: git-secret-add
 categories: command
 ---
@@ -21,6 +21,10 @@ Adds filepath(s) into `.gitsecret/paths/mapping.cfg`.
 
 As of 0.2.6, this command also ensures the filepath is in `.gitignore`
 as the contents are now considered secret and should not be committed into the repository unencrypted.
+
+We recommend that you don't use non-ASCII characters, such as `é`, in the names of files that you add:
+depending on git's settings, the locale and the version of bash, `git-secret` may fail on such names,
+or git may not ignore the unencrypted file.
 
 The `add` action will fail unless there are already users in `git-secret`'s keyring.
 
