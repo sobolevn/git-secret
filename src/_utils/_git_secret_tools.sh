@@ -61,20 +61,28 @@ END { exit ( cnt > 0 ? 0 : 1 ) }
 
 # shellcheck disable=SC2016
 AWK_FSDB_RM_RECORD='
-BEGIN { FS=":"; OFS=":"; }
+# Matches the whole record, so that it also removes records whose
+# name has a ":", which older versions of add accepted (#1491).
 {
-  if ( key != $1 )
-  {
-    print $1,$2;
+  if ( $0 == key ) next
+  if ( index($0, key ":") == 1 ) {
+    hash = substr($0, length(key) + 2)
+    if ( hash == "" || ( length(hash) == 64 && hash ~ /^[0-9a-f]+$/ ) ) next
   }
+  print
 }
 '
 
 # shellcheck disable=SC2016
 AWK_FSDB_CLEAR_HASHES='
+# Records whose name has a ":", which older versions of add accepted,
+# are copied unchanged (#1491). A hash is empty or 64 hex digits.
 BEGIN { FS=":"; OFS=":"; }
 {
-  print $1,"";
+  if ( NF == 1 || ( NF == 2 && ( $2 == "" || ( length($2) == 64 && $2 ~ /^[0-9a-f]+$/ ) ) ) )
+    print $1,""
+  else
+    print
 }
 '
 
@@ -481,7 +489,7 @@ function _list_all_added_files {
 
   local filename
   filenames=()      # not local
-  while read -r line; do
+  while IFS= read -r line; do
     filename=$(_get_record_filename "$line")
     filenames+=("$filename")
   done < "$path_mappings"

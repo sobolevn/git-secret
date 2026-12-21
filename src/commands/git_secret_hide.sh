@@ -2,15 +2,17 @@
 
 # shellcheck disable=SC2016
 AWK_FSDB_UPDATE_HASH='
+# Records whose name has a ":", which older versions of add accepted,
+# are copied unchanged (#1491). A hash is empty or 64 hex digits.
 BEGIN { FS=":"; OFS=":"; }
 {
-  if ( key == $1 )
+  if ( key == $1 && ( NF == 1 || ( NF == 2 && ( $2 == "" || ( length($2) == 64 && $2 ~ /^[0-9a-f]+$/ ) ) ) ) )
   {
     print key,hash;
   }
   else
   {
-    print $1,$2;
+    print;
   }
 }
 '
@@ -103,7 +105,7 @@ function hide {
 
   # make sure all the unencrypted files needed are present
   local to_hide=()
-  while read -r record; do
+  while IFS= read -r record; do
     to_hide+=("$record")  # add record to array
   done < "$path_mappings"
 

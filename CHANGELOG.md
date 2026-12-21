@@ -12,6 +12,9 @@
 
 ### Bugfixes
 
+- File names with leading or trailing spaces work with `list`, `hide`, `reveal` and `changes` (#1491)
+- `add` rejects file names containing `:`. `remove` can delete such records added by older versions,
+  and `remove`, `hide` and `tell` no longer rewrite them (#1491)
 - Replace encrypted files only after successful encryption, including with `hide -c`.
 - Prevent data loss with `hide -c -m -d` and keep plaintext when encryption fails with `hide -F -d`.
 - Man pages show `'` as a straight apostrophe, not `´`, so commands copied from them work (#1475)

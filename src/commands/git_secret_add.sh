@@ -33,6 +33,11 @@ function add {
     normalized_path=$(_git_normalize_filename "$item")
     path=$(_prepend_root_path "$normalized_path")
 
+    # Path mappings use ':' to separate the name from its hash (#1491).
+    if [[ "$normalized_path" == *:* ]]; then
+      _abort "file names with ':' are not supported: $item"
+    fi
+
     # check that the file is not tracked
     if _is_tracked_in_git "$item"; then
        _abort "file tracked in git, consider using 'git rm --cached $item'"
