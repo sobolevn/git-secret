@@ -15,7 +15,7 @@ Adds filepath(s) into `.gitsecret/paths/mapping.cfg`.
 As of 0.2.6, this command also ensures the filepath is in `.gitignore`
 as the contents are now considered secret and should not be committed into the repository unencrypted.
 
-After research, we recommend that you don't use non-ASCII characters, such as `é`, in the names of files that you add:
+We recommend that you don't use non-ASCII characters, such as `é`, in the names of files that you add:
 depending on git's settings, the locale and the version of bash, `git-secret` may fail on such names,
 or git may not ignore the unencrypted file.
 
