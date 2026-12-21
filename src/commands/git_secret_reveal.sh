@@ -48,7 +48,7 @@ function reveal {
 
   if [[ ${#to_show[@]} -eq 0 ]]; then
     path_prepend_func='_prepend_root_path'
-    while read -r record; do
+    while IFS= read -r record; do
       to_show+=("$record")  # add record to array
     done < "$path_mappings"
   fi
