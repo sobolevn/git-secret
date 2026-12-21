@@ -27,6 +27,9 @@ You can also give a key's fingerprint instead of an email, to pick a particular 
 4. Now it's time to add files you wish to encrypt inside the `git-secret` repository.
 This can be done by running `git secret add <filenames...>` command, which will also (as of 0.2.6) 
 add entries to `.gitignore`, stopping those files from being added or committed to the repo unencrypted. 
+We recommend that you don't use non-ASCII characters, such as `é`, in the names of these files:
+depending on git's settings, the locale and the version of bash, `git-secret` may fail on such names,
+or git may not ignore the unencrypted file.
 
 5. Then run `git secret hide` to encrypt the files you added with `git secret add`.
 The files will be encrypted with the public keys in your git-secret repo's keyring,

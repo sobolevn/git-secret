@@ -7,6 +7,7 @@
 - Support specifying keys by fingerprint in `tell` and `removeperson`
 - When `tell` finds more than one key for an email, list their fingerprints so you can pick one (#1184)
 - Docs and examples show how to use a fingerprint to pick a particular key with `tell` and `removeperson`
+- Docs recommend not using non-ASCII characters in the names of secret files (#642, #702)
 - Documentation updates: links point to the new site, sobolevn.me/git-secret;
   updated contributor build, test and release steps; using `reveal -P` and stricter umask.
 
