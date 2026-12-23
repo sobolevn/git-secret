@@ -1,4 +1,4 @@
-FROM gentoo/portage:20261219 AS portage
+FROM gentoo/portage:20261220 AS portage
 
 FROM gentoo/stage3:20261214
 
