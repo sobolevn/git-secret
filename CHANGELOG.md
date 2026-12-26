@@ -13,6 +13,7 @@
 
 ### Bugfixes
 
+- Show a documentation link when `man` is unavailable, preserving help and invalid-option exit codes (#1494)
 - File names with leading or trailing spaces work with `list`, `hide`, `reveal` and `changes` (#1491)
 - `add` rejects file names containing `:`. `remove` can delete such records added by older versions,
   and `remove`, `hide` and `tell` no longer rewrite them (#1491)
