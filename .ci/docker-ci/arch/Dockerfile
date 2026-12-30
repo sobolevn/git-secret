@@ -1,4 +1,4 @@
-FROM archlinux:base-20261213.0.638843
+FROM archlinux:base-20261220.0.641360
 
 LABEL maintainer="mail@sobolevn.me"
 LABEL vendor="git-secret team"
