@@ -68,8 +68,8 @@ function teardown {
   #echo "$output" | sed "s/^/# '$BATS_TEST_DESCRIPTION' output: /" >&3
 
   # Now test the output, both users should be present:
-  [[ "$output" == *"$TEST_DEFAULT_USER (expires: never)"* ]]
-  [[ "$output" == *"$TEST_EXPIRED_USER (expires: 2018-09-23)"* ]]
+  [[ "$output" == *"$TEST_DEFAULT_USER (expires: never)"* ]] || false
+  [[ "$output" == *"$TEST_EXPIRED_USER (expires: 2018-09-23)"* ]] || false
 
   uninstall_fixture_key "$TEST_DEFAULT_USER"
 }

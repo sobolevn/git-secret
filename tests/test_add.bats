@@ -116,12 +116,12 @@ function teardown {
   run git secret add -i "$test_file"
   [ "$status" -eq 0 ]
 
-  [[ -f "$current_dir/.gitignore" ]]
+  [[ -f "$current_dir/.gitignore" ]] || false
   run file_has_line "/$nested_dir/$test_file" "$current_dir/.gitignore"
   [ "$output" = '0' ]
 
   # .gitignore was not created:
-  [[ ! -f ".gitignore" ]]
+  [[ ! -f ".gitignore" ]] || false
 
   # Cleaning up:
   cd "$current_dir"
@@ -151,7 +151,7 @@ function teardown {
   # Testing:
   run git secret add "../node/$TEST_DEFAULT_FILENAME"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"git-secret: 1 item(s) added."* ]]
+  [[ "$output" == *"git-secret: 1 item(s) added."* ]] || false
 
   # Testing mappings content:
   local path_mappings
@@ -184,7 +184,7 @@ function teardown {
   # Testing:
   run git secret add "$test_dir/$test_file"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"git-secret: 1 item(s) added."* ]]
+  [[ "$output" == *"git-secret: 1 item(s) added."* ]] || false
 
   # Cleaning up:
   rm -r "$test_dir"
@@ -200,7 +200,7 @@ function teardown {
   run git secret add "$filename"
   run git secret add "$filename"
   [ "$status" -eq 0 ]
-  [[ "$output" = *"git-secret: 0 item(s) added."* ]]
+  [[ "$output" = *"git-secret: 0 item(s) added."* ]] || false
 
   # Ensuring that path mappings was set correctly:
   local path_mappings
@@ -271,7 +271,7 @@ function teardown {
   # Testing:
   run git secret add "$filename1" "$filename2"
   [ "$status" -eq 0 ]
-  [[ "$output" = *"git-secret: 2 item(s) added."* ]]   # there may be additional lines too
+  [[ "$output" = *"git-secret: 2 item(s) added."* ]] || false   # there may be additional lines too
 
   [ "$(wc -l < .gitignore)" -eq "$((initial_lines + 2))" ]
 
@@ -291,9 +291,9 @@ function teardown {
   run git secret add -v "$filename1" "$filename2"
 
   [ "$status" -eq 0 ]
-  [[ "$output" == *"git-secret: adding file: ${TEST_DEFAULT_FILENAME}"* ]]
-  [[ "$output" == *"git-secret: adding file: ${TEST_SECOND_FILENAME}"* ]]
-  [[ "$output" == *"git-secret: 2 item(s) added."* ]]
+  [[ "$output" == *"git-secret: adding file: ${TEST_DEFAULT_FILENAME}"* ]] || false
+  [[ "$output" == *"git-secret: adding file: ${TEST_SECOND_FILENAME}"* ]] || false
+  [[ "$output" == *"git-secret: 2 item(s) added."* ]] || false
 
   # Cleaning up:
   rm "$filename1" "$filename2" ".gitignore"

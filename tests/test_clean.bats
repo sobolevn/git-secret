@@ -68,8 +68,8 @@ function _secret_files_exists {
   second_filename=$(_get_encrypted_filename "$SECOND_FILE")
 
   # Output must be verbose:
-  [[ "$output" == *"deleted"* ]]
-  [[ "$output" == *"$first_filename"* ]]
+  [[ "$output" == *"deleted"* ]] || false
+  [[ "$output" == *"$first_filename"* ]] || false
   [[ "$output" == *"$second_filename"* ]]
 }
 

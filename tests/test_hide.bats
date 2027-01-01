@@ -32,7 +32,7 @@ function teardown {
 
   # Command must execute normally:
   [ "$status" -eq 0 ]
-  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]] || false
 
   # New file must be created:
   local new_file
@@ -93,7 +93,7 @@ function arithmetic_payload {
 
   # Command must execute normally:
   [ "$status" -eq 0 ]
-  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]] || false
 
   # New file must be created:
   local new_file
@@ -138,7 +138,7 @@ function arithmetic_payload {
 
   # Command must execute normally:
   [ "$status" -eq 0 ]
-  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]] || false
 
   # New files should be created:
   local encrypted_file
@@ -279,7 +279,7 @@ function arithmetic_payload {
   run git secret hide
   #echo "$output" | sed "s/^/# '$BATS_TEST_DESCRIPTION' output: /" >&3
   [ "$status" -eq 0 ]
-  [[ "$output" == *"git-secret: done. 2 of 2 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 2 of 2 files are hidden."* ]] || false
 
   # Cleaning up:
   rm "$second_file"
@@ -293,7 +293,7 @@ function arithmetic_payload {
   [ "$status" -eq 0 ]
   # git secret hide -m: uses temp file so cleaning should take place,
   # but we only show tmp file cleanup in VERBOSE mode
-  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]] || false
 
   # New files should be created:
   [ -f "$(_get_encrypted_filename "$FILE_TO_HIDE")" ]
@@ -311,7 +311,7 @@ function arithmetic_payload {
   [ "$status" -eq 0 ]
   # git secret hide -m: uses temp file so cleaning should take place,
   # but we only show tmp file cleanup in VERBOSE mode
-  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]] || false
 
   # back path mappings
   cp "${path_mappings}" "${path_mappings}.bak"
@@ -319,11 +319,11 @@ function arithmetic_payload {
   run git secret hide -m
   # compare
   [ "$status" -eq 0 ]
-  [[ "${#lines[@]}" -eq 1 ]]
+  [[ "${#lines[@]}" -eq 1 ]] || false
 
   # output says 0 of 1 files are hidden because checksum didn't change
   # and we didn't need to hide it again.
-  [[ "$output" == *"git-secret: done. 0 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 0 of 1 files are hidden."* ]] || false
   # no changes should occur to path_mappings files
   cmp -s "${path_mappings}" "${path_mappings}.bak"
 
@@ -343,7 +343,7 @@ function arithmetic_payload {
   [ "$status" -eq 0 ]
   # git secret hide -m: uses temp file so cleaning should take place,
   # but we only show tmp file cleanup in VERBOSE mode
-  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 1 of 1 files are hidden."* ]] || false
 
   # back path mappings
   cp "${path_mappings}" "${path_mappings}.bak"
@@ -351,11 +351,11 @@ function arithmetic_payload {
   run git secret hide -m
   # compare
   [ "$status" -eq 0 ]
-  [[ "${#lines[@]}" -eq 1 ]]
+  [[ "${#lines[@]}" -eq 1 ]] || false
 
   # output says 0 of 1 files are hidden because checksum didn't change
   # and we didn't need to hide it again.
-  [[ "$output" == *"git-secret: done. 0 of 1 files are hidden."* ]]
+  [[ "$output" == *"git-secret: done. 0 of 1 files are hidden."* ]] || false
   # no changes should occur to path_mappings files
   cmp -s "${path_mappings}" "${path_mappings}.bak"
 
@@ -399,7 +399,7 @@ function arithmetic_payload {
   [ ! -f "$FILE_TO_HIDE" ]
 
   # It should be verbose:
-  [[ "$output" == *"removing unencrypted files"* ]]
+  [[ "$output" == *"removing unencrypted files"* ]] || false
   [[ "$output" == *"$FILE_TO_HIDE"* ]]
 }
 
@@ -424,9 +424,9 @@ function arithmetic_payload {
   [ ! -f "$second_file" ]
 
   # It should be verbose:
-  [[ "$output" == *"removing unencrypted files"* ]]
-  [[ "$output" == *"$FILE_TO_HIDE"* ]]
-  [[ "$output" == *"$second_file"* ]]
+  [[ "$output" == *"removing unencrypted files"* ]] || false
+  [[ "$output" == *"$FILE_TO_HIDE"* ]] || false
+  [[ "$output" == *"$second_file"* ]] || false
 
   rm -rf "$root_dir"
 }

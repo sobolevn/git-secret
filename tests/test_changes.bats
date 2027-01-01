@@ -58,9 +58,9 @@ function teardown {
   # Testing that output has both filename and changes:
   local fullpath
   fullpath=$(_prepend_root_path "$FILE_TO_HIDE")
-  [[ "$output" == *"changes in $fullpath"* ]]
-  [[ "$output" == *"hidden content юникод"* ]]
-  [[ "$output" == *"+$new_content"* ]]
+  [[ "$output" == *"changes in $fullpath"* ]] || false
+  [[ "$output" == *"hidden content юникод"* ]] || false
+  [[ "$output" == *"+$new_content"* ]] || false
 
   local num_lines
   num_lines=$(echo "$output" | wc -l)
@@ -103,8 +103,8 @@ function teardown {
   # Testing that output has both filename and changes:
   local fullpath
   fullpath=$(_prepend_root_path "$FILE_TO_HIDE")
-  [[ "$output" == *"changes in $fullpath"* ]]
-  [[ "$output" == *"-$FILE_CONTENTS"* ]]
+  [[ "$output" == *"changes in $fullpath"* ]] || false
+  [[ "$output" == *"-$FILE_CONTENTS"* ]] || false
   [[ "$output" == *"+$new_content"* ]]
 }
 
@@ -139,12 +139,12 @@ function teardown {
   local fullpath
   fullpath=$(_prepend_root_path "$FILE_TO_HIDE")
 
-  [[ "$output" == *"changes in $fullpath"* ]]
-  [[ "$output" == *"+$new_content"* ]]
+  [[ "$output" == *"changes in $fullpath"* ]] || false
+  [[ "$output" == *"+$new_content"* ]] || false
 
   local second_path
   second_path=$(_prepend_root_path "$SECOND_FILE_TO_HIDE")
-  [[ "$output" == *"changes in $second_path"* ]]
+  [[ "$output" == *"changes in $second_path"* ]] || false
   [[ "$output" == *"+$second_new_content"* ]]
 }
 
@@ -166,12 +166,12 @@ function teardown {
   # Testing that output has both filename and changes:
   local fullpath
   fullpath=$(_prepend_root_path "$FILE_TO_HIDE")
-  [[ "$output" == *"changes in $fullpath"* ]]
-  [[ "$output" == *"+$new_content"* ]]
+  [[ "$output" == *"changes in $fullpath"* ]] || false
+  [[ "$output" == *"+$new_content"* ]] || false
 
   local second_path
   second_path=$(_prepend_root_path "$SECOND_FILE_TO_HIDE")
-  [[ "$output" == *"changes in $second_path"* ]]
+  [[ "$output" == *"changes in $second_path"* ]] || false
   [[ "$output" == *"+$second_new_content"* ]]
 }
 
@@ -204,7 +204,7 @@ function teardown {
 
   local num_lines
   num_lines=$(echo "$output" | wc -l)
-  [[ "$num_lines" -eq 1 ]]
+  [[ "$num_lines" -eq 1 ]] || false
 
   rm -f "$THIRD_FILE_TO_HIDE"
 }

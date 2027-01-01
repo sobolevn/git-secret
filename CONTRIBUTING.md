@@ -121,6 +121,9 @@ The `gh-pages` branch is used for the pages at `sobolevn.me/git-secret`. See 'Re
 `git-secret` uses [bats-core](https://github.com/bats-core/bats-core) for testing.
 See the files in tests/ and the `bats-core` documentation for details.
 
+In tests, write `[[ ... ]] || false`, not just `[[ ... ]]`. Before bash 4.1 (macOS has 3.2),
+a failing `[[ ... ]]` that isn't the last command doesn't fail the test.
+
 Because the output of many commands can be affected by the SECRETS_VERBOSE environment
 variable (which enables verbosity), it's best not to expect a particular number of lines of
 output from commands.
