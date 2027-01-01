@@ -43,8 +43,8 @@ function _has_line {
   [ "$status" -eq 0 ]
 
   # Test output:
-  [[ "$output" == *"removed from index."* ]]
-  [[ "$output" == *"ensure that files: [$SECOND_FILE] are now not ignored."* ]]
+  [[ "$output" == *"removed from index."* ]] || false
+  [[ "$output" == *"ensure that files: [$SECOND_FILE] are now not ignored."* ]] || false
 
   # Mapping should not contain the second file:
   [ "$(_has_line "$SECOND_FILE")" -eq 1 ]

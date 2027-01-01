@@ -55,7 +55,7 @@ EOF
   rm -rf "$fake_gpg_dir"
 
   [ "$status" -ne 0 ]
-  [[ "$output" == *"partial gpg output"* ]]
+  [[ "$output" == *"partial gpg output"* ]] || false
   [[ "$output" == *"problem listing public keys with gpg: exit code 2"* ]]
 }
 
@@ -81,8 +81,8 @@ EOF
   [ "$status" -eq 0 ]
 
   # Now it should list two files:
-  [[ "$output" == *"$FILE_TO_HIDE"* ]]
-  [[ "$output" == *"$second_file"* ]]
+  [[ "$output" == *"$FILE_TO_HIDE"* ]] || false
+  [[ "$output" == *"$second_file"* ]] || false
 
   # Cleaning up:
   rm "$second_file"

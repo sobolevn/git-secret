@@ -51,7 +51,7 @@ function teardown {
   [ "$status" -eq 0 ]
 
   # Testing output:
-  [[ "$output" == *"$email"* ]]
+  [[ "$output" == *"$email"* ]] || false
 
   # Then whoknows must return an error with status code 1:
   run git secret whoknows
@@ -71,8 +71,8 @@ function teardown {
   [ "$status" -eq 0 ]
 
   # Testing output:
-  [[ "$output" == *"$default_email"* ]]
-  [[ "$output" == *"$second_email"* ]]
+  [[ "$output" == *"$default_email"* ]] || false
+  [[ "$output" == *"$second_email"* ]] || false
 
   # Nothing to show:
   run git secret whoknows
@@ -128,7 +128,7 @@ function teardown {
   [ "$status" -eq 0 ]
 
   # Testing output:
-  [[ "$output" == *"$email"* ]]
+  [[ "$output" == *"$email"* ]] || false
 
   # Then whoknows must return an error with status code 1, because no one is in list
   run git secret whoknows
@@ -144,7 +144,7 @@ function teardown {
   [ "$status" -eq 0 ]
 
   # Testing output:
-  [[ "$output" == *"removed keys"* ]]
+  [[ "$output" == *"removed keys"* ]] || false
 
   # Then whoknows must return an error with status code 1:
   run git secret whoknows

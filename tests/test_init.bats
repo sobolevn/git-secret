@@ -111,12 +111,12 @@ function git_version_ge_2_28_0_for {
   [ "$status" -eq 0 ]
 
   # It should not be created in the current folder:
-  [[ ! -d "${_SECRETS_DIR}" ]]
+  [[ ! -d "${_SECRETS_DIR}" ]] || false
 
   # It should be created here:
   local secrets_dir
   secrets_dir=$(_get_secrets_dir)
-  [[ -d "$secrets_dir" ]]
+  [[ -d "$secrets_dir" ]] || false
 
   # Cleaning up:
   cd "$current_dir"
@@ -151,7 +151,7 @@ function git_version_ge_2_28_0_for {
 
   local secrets_dir
   secrets_dir=$(_get_secrets_dir)
-  [[ -d "$secrets_dir" ]]
+  [[ -d "$secrets_dir" ]] || false
 
   # Cleaning up:
   cd "$current_dir"

@@ -27,7 +27,7 @@ function teardown {
   [ "$status" -eq 0 ]
 
   # Now test the output, both users should be present:
-  [[ "$output" == *"$TEST_DEFAULT_USER"* ]]
+  [[ "$output" == *"$TEST_DEFAULT_USER"* ]] || false
   [[ "$output" == *"$TEST_SECOND_USER"* ]]
 }
 
@@ -51,7 +51,7 @@ function teardown {
   #echo "# '$BATS_TEST_DESCRIPTION' status: $status" >&3
 
   # Now test the output, both users should be present and without expiration
-  [[ "$output" == *"$TEST_DEFAULT_USER (expires: never)"* ]]
+  [[ "$output" == *"$TEST_DEFAULT_USER (expires: never)"* ]] || false
   [[ "$output" == *"$TEST_SECOND_USER (expires: never)"* ]]
 }
 
@@ -90,8 +90,8 @@ function teardown {
   [ "$status" -eq 0 ]
 
   # Now test the output, both users should be present:
-  [[ "$output" == *"$TEST_DEFAULT_USER"* ]]
-  [[ "$output" == *"$TEST_SECOND_USER"* ]]
+  [[ "$output" == *"$TEST_DEFAULT_USER"* ]] || false
+  [[ "$output" == *"$TEST_SECOND_USER"* ]] || false
 
   # Cleaning up:
   cd "$current_dir"

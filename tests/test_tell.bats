@@ -22,9 +22,9 @@ function teardown {
   run git secret tell -d "$TEST_GPG_HOMEDIR" -v "$TEST_DEFAULT_USER"
   # echo "$output" | sed "s/^/# '$BATS_TEST_DESCRIPTION' output: /" >&3
 
-  [[ "$output" == *"created"* ]]
-  [[ "$output" == *"gpg:"* ]]
-  [[ "$output" == *"$TEST_DEFAULT_USER"* ]]
+  [[ "$output" == *"created"* ]] || false
+  [[ "$output" == *"gpg:"* ]] || false
+  [[ "$output" == *"$TEST_DEFAULT_USER"* ]] || false
   [ "$status" -eq 0 ]
 }
 
@@ -33,8 +33,8 @@ function teardown {
   run git secret tell -d "$TEST_GPG_HOMEDIR"  "$TEST_DEFAULT_USER"
   # echo "$output" | sed "s/^/# '$BATS_TEST_DESCRIPTION' output: /" >&3
 
-  [[ "$output" != *"imported:"* ]]
-  [[ "$output" == *"$TEST_DEFAULT_USER"* ]]
+  [[ "$output" != *"imported:"* ]] || false
+  [[ "$output" == *"$TEST_DEFAULT_USER"* ]] || false
   [ "$status" -eq 0 ]
 }
 
@@ -215,8 +215,8 @@ function teardown {
   # list of people who knows secret:
   run git secret whoknows
 
-  [[ "$output" == *"$TEST_DEFAULT_USER"* ]]
-  [[ "$output" == *"$TEST_SECOND_USER"* ]]
+  [[ "$output" == *"$TEST_DEFAULT_USER"* ]] || false
+  [[ "$output" == *"$TEST_SECOND_USER"* ]] || false
 
   # Cleaning up:
   uninstall_fixture_key "$TEST_SECOND_USER"
@@ -292,7 +292,7 @@ function teardown {
 
   # Testing that now user is in the list of people who knows the secret:
   run git secret whoknows
-  [[ "$output" == *"$TEST_DEFAULT_USER"* ]]
+  [[ "$output" == *"$TEST_DEFAULT_USER"* ]] || false
 
   # Cleaning up:
   cd "$current_dir"
