@@ -254,10 +254,19 @@ function _fsdb_clear_hashes {
 # Manuals:
 
 
-function _show_manual_for {
+function _print_manual_for {
   local function_name="$1" # required
 
-  man "git-secret-${function_name}"
+  if command -v man > /dev/null 2>&1; then
+    man "git-secret-${function_name}"
+  else
+    _message "man is not installed. See https://sobolevn.me/git-secret/git-secret-${function_name}"
+  fi
+}
+
+
+function _show_manual_for {
+  _print_manual_for "$1"
   exit 0
 }
 
@@ -265,9 +274,7 @@ function _show_manual_for {
 # Invalid options
 
 function _invalid_option_for {
-  local function_name="$1" # required
-
-  man "git-secret-${function_name}"
+  _print_manual_for "$1"
   exit 1
 }
 

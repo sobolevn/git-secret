@@ -43,3 +43,56 @@ function teardown {
 
   [ "$status" -eq 1 ]
 }
+
+
+# Keep the commands needed for setup, but deliberately leave man off PATH.
+function setup_manual_path {
+  local binary
+  local manual_path="$BATS_TEST_TMPDIR/manual-path"
+  mkdir "$manual_path"
+  for binary in git gawk sed; do
+    ln -s "$(command -v "$binary")" "$manual_path/$binary"
+  done
+  echo "$manual_path"
+}
+
+
+@test "help and invalid options work without man" {
+  local manual_path
+  manual_path=$(setup_manual_path)
+  local gpg_command
+  gpg_command=$(command -v "$SECRETS_GPG_COMMAND")
+  local secret_command="$SECRETS_PROJECT_ROOT/git-secret"
+
+  run env PATH="$manual_path" SECRETS_GPG_COMMAND="$gpg_command" "$BASH" "$secret_command" hide -h
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"man is not installed"* ]]
+  [[ "$output" == *"https://sobolevn.me/git-secret/git-secret-hide"* ]]
+
+  run env PATH="$manual_path" SECRETS_GPG_COMMAND="$gpg_command" "$BASH" "$secret_command" hide -e
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"option -- e"* ]]
+  [[ "$output" == *"https://sobolevn.me/git-secret/git-secret-hide"* ]]
+}
+
+
+@test "help and invalid options still use man when available" {
+  local manual_path
+  manual_path=$(setup_manual_path)
+  local gpg_command
+  gpg_command=$(command -v "$SECRETS_GPG_COMMAND")
+  local secret_command="$SECRETS_PROJECT_ROOT/git-secret"
+  cat > "$manual_path/man" <<'EOF'
+#!/bin/sh
+printf 'manual: %s\n' "$1"
+EOF
+  chmod +x "$manual_path/man"
+
+  run env PATH="$manual_path" SECRETS_GPG_COMMAND="$gpg_command" "$BASH" "$secret_command" hide -h
+  [ "$status" -eq 0 ]
+  [ "$output" = "manual: git-secret-hide" ]
+
+  run env PATH="$manual_path" SECRETS_GPG_COMMAND="$gpg_command" "$BASH" "$secret_command" hide -e
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"manual: git-secret-hide"* ]]
+}
