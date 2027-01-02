@@ -1,6 +1,6 @@
-FROM gentoo/portage:20261219 AS portage
+FROM gentoo/portage:20261227 AS portage
 
-FROM gentoo/stage3:20261214
+FROM gentoo/stage3:20261221
 
 LABEL maintainer="mail@sobolevn.me"
 LABEL vendor="git-secret team"
